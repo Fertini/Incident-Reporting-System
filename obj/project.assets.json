@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Year 3\\source\\repos\\Fertini\\SecureIncidentReportingSystem\\SecureIncidentReportingSystem.csproj",
+      "projectUniqueName": "C:\\Users\\Year 3\\source\\repos\\SecureIncidentReportingSystem\\SecureIncidentReportingSystem\\SecureIncidentReportingSystem.csproj",
       "projectName": "SecureIncidentReportingSystem",
-      "projectPath": "C:\\Users\\Year 3\\source\\repos\\Fertini\\SecureIncidentReportingSystem\\SecureIncidentReportingSystem.csproj",
+      "projectPath": "C:\\Users\\Year 3\\source\\repos\\SecureIncidentReportingSystem\\SecureIncidentReportingSystem\\SecureIncidentReportingSystem.csproj",
       "packagesPath": "C:\\Users\\Year 3\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Year 3\\source\\repos\\Fertini\\SecureIncidentReportingSystem\\obj\\",
+      "outputPath": "C:\\Users\\Year 3\\source\\repos\\SecureIncidentReportingSystem\\SecureIncidentReportingSystem\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
