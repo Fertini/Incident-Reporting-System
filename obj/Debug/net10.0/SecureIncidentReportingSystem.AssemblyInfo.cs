@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SecureIncidentReportingSystem")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fa6577cc671a4dc161d960434393e41c6e1edb68")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6722e8f8ce88de896d100f33af85a4fe589140bc")]
 [assembly: System.Reflection.AssemblyProductAttribute("SecureIncidentReportingSystem")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SecureIncidentReportingSystem")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
