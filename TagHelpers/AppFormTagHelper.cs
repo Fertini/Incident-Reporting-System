@@ -41,6 +41,8 @@ namespace SecureIncidentReportingSystem.TagHelpers
                 <label for="incidentEvidence">Evidence:</label>
                 <small class="form-text text-muted">Import evidence files (images, documents, etc.) to support your report. Accepted formats: .jpg, .png, .pdf</small>
                 <input type="file" id="incidentEvidence" name="incidentEvidence" accept="image/*,application/pdf" />
+                <app-button type="button" variant="secondary" text="Cancel"></app-button>
+                <app-button type="submit" variant="primary" text="Submit Report"></app-button>
                 """
                 );
             }
