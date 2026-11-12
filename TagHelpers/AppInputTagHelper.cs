@@ -2,6 +2,7 @@
 
 namespace SecureIncidentReportingSystem.TagHelpers
 {
+    [HtmlTargetElement("app-textfield")]
     public class AppInputTagHelper : TagHelper
     {
         public string Type { get; set; } = "text";

@@ -123,7 +123,7 @@ p, h1, h2, h3 {
     height: 21px;
 }
 
-.app-shell {
+.app-main {
     min-height: 100vh;
     display: flex;
     background: #f5f7fa;
