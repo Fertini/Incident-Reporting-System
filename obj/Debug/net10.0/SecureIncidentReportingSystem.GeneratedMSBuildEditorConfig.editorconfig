@@ -1,80 +1,87 @@
 is_global = true
 build_property.TargetFramework = net10.0
-build_property.TargetFrameworkIdentifier = .NETCoreApp
-build_property.TargetFrameworkVersion = v10.0
+build_property.TargetFramework = net10.0
+build_property.TargetPlatformMinVersion = 
 build_property.TargetPlatformMinVersion = 
 build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
 build_property.ProjectTypeGuids = 
 build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
 build_property.PlatformNeutralAssembly = 
 build_property.EnforceExtendedAnalyzerRules = 
-build_property.EntryPointFilePath = 
+build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
 build_property.RootNamespace = SecureIncidentReportingSystem
 build_property.RootNamespace = SecureIncidentReportingSystem
-build_property.ProjectDir = C:\Users\Year 3\source\repos\SecureIncidentReportingSystem\SecureIncidentReportingSystem\
+build_property.ProjectDir = C:\Users\DELL\Project\Incident-Reporting-System\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
-build_property.RazorLangVersion = 10.0
+build_property.RazorLangVersion = 9.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\Year 3\source\repos\SecureIncidentReportingSystem\SecureIncidentReportingSystem
+build_property.MSBuildProjectDirectory = C:\Users\DELL\Project\Incident-Reporting-System
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Admin/Details.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Admin/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/AuditLogs/Details.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/AuditLogs/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXVkaXRMb2dzXERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Evidence/Details.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Evidence/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXZpZGVuY2VcRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Home/Index.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Home/Privacy.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Incidents/Details.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Incidents/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW5jaWRlbnRzXERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Manager/Details.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Manager/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFuYWdlclxEZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Reporter/Details.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Reporter/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0ZXJcRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/SecurityAnalyst/Details.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/SecurityAnalyst/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2VjdXJpdHlBbmFseXN0XERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Shared/Error.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/_ViewImports.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/_ViewStart.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Year 3/source/repos/SecureIncidentReportingSystem/SecureIncidentReportingSystem/Views/Shared/_Layout.cshtml]
+[C:/Users/DELL/Project/Incident-Reporting-System/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-y6bqe3my51
