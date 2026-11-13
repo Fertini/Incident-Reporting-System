@@ -76,7 +76,7 @@ p, h1, h2, h3 {
     scrollbar-color: #cbd2dd transparent;
 }
 
-.app-main {
+.app-shell {
     min-height: 100vh;
     display: flex;
     background: #f5f7fa;
