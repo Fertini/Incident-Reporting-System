@@ -60,10 +60,6 @@
                 <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Inbox" ? "active" : "")"
                    asp-controller="Inbox" asp-action="Inbox">
                    <i class="fa-solid fa-inbox"></i> Inbox
-                    @if (unreadMsg > 0)
-                    {
-                        <span class="badge-dot">@unreadMsg</span>
-                    }
                </a>
 
                 <!--Reports-->

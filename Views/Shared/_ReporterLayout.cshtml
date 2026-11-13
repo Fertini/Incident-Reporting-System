@@ -1,16 +1,16 @@
 ﻿@using Microsoft.AspNetCore.Identity
-@using Microsoft.EntityFrameworkCore;
+@* @using Microsoft.EntityFrameworkCore; *@
 
-@inject UserManager<ApplicationUser> UserManager
-@inject ApplicationDbContext Db
+@* @inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext Db *@
 @{
     ViewData["Title"] = "Security Operations Center";
-    var user = await UserManager.GetUserAsync(User);
+    // var user = await UserManager.GetUserAsync(User);
     // var unreadNoti = await Db.Notifications
     //     .CountAsync(n => n.UserId == user!.Id && !n.IsRead);
     // var unreadMsg = await Db.ReceivedMessages
     //     .CountAsync(n => n.ReceiverId == user!.Id && !n.IsRead);
-    var role = User.IsInRole("Manager") ? "Manager" : "Reporter";
+    // var role = User.IsInRole("Manager") ? "Manager" : "Reporter";
 }
 
 <!DOCTYPE html>
@@ -40,10 +40,10 @@
                 <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "MyIncidents" ? "active" : "")"
                    asp-controller="Incidents" asp-action="MyIncidents">
                     <i class="fa-light fa-clipboard-list"></i> My Incidents
-                    @if (item.Label == "My Incidents" && Model.MyIncidentsCount > 0)
+                    <!--@if (item.Label == "My Incidents" && Model.MyIncidentsCount > 0)
                     {
                         <span class="badge-dot">@Model.MyIncidentsCount</span>
-                    }")
+                    }")-->
                 </a>
 
                 <!--Report Incident-->
@@ -56,10 +56,10 @@
                 <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Inbox" ? "active" : "")"
                    asp-controller="Inbox" asp-action="Inbox">
                    <i class="fa-solid fa-inbox"></i> Inbox
-                    @if (unreadMsg > 0)
+                   <!--@if (unreadMsg > 0)
                     {
                         <span class="badge-dot">@unreadMsg</span>
-                    }
+                    }-->
                </a>
 
                 <!--Logout button-->
