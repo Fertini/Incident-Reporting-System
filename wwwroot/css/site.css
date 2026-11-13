@@ -76,6 +76,53 @@ p, h1, h2, h3 {
     scrollbar-color: #cbd2dd transparent;
 }
 
+[hidden] {
+    display: none !important;
+}
+
+.svg-definitions {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.icon-14 {
+    width: 14px;
+    height: 14px;
+}
+
+.icon-15 {
+    width: 15px;
+    height: 15px;
+}
+
+.icon-16 {
+    width: 16px;
+    height: 16px;
+}
+
+.icon-18 {
+    width: 18px;
+    height: 18px;
+}
+
+.icon-21 {
+    width: 21px;
+    height: 21px;
+}
+
 .app-shell {
     min-height: 100vh;
     display: flex;
