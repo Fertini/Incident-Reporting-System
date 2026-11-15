@@ -14,26 +14,35 @@ namespace SecureIncidentReportingSystem.Data
         {
         }
 
+        // Identity is inherited from IdentityDbContext<ApplicationUser>.
+
+        // Incident management
         public DbSet<Incident> Incidents => Set<Incident>();
+        public DbSet<IncidentCategory> IncidentCategories => Set<IncidentCategory>();
 
-        public DbSet<IncidentCategory> IncidentCategories =>
-            Set<IncidentCategory>();
-
-        public DbSet<CaseAssignment> CaseAssignments =>
-            Set<CaseAssignment>();
-
+        // Case management
+        public DbSet<CaseAssignment> CaseAssignments => Set<CaseAssignment>();
         public DbSet<CaseUpdate> CaseUpdates => Set<CaseUpdate>();
 
+        // Evidence management
         public DbSet<Evidence> Evidence => Set<Evidence>();
+
+        // Audit and investigation management
+        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+        public DbSet<InvestigationNote> InvestigationNotes => Set<InvestigationNote>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
-            // Incident configuration
+            // ==========================================
+            // INCIDENT CONFIGURATION
+            // ==========================================
+
             builder.Entity<Incident>(entity =>
             {
-                entity.HasIndex(i => i.ReferenceNumber).IsUnique();
+                entity.HasIndex(i => i.ReferenceNumber)
+                    .IsUnique();
 
                 entity.Property(i => i.ReferenceNumber)
                     .HasMaxLength(30)
@@ -63,14 +72,18 @@ namespace SecureIncidentReportingSystem.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Incident category configuration
+            // ==========================================
+            // INCIDENT CATEGORY CONFIGURATION
+            // ==========================================
+
             builder.Entity<IncidentCategory>(entity =>
             {
                 entity.Property(c => c.Name)
                     .HasMaxLength(100)
                     .IsRequired();
 
-                entity.HasIndex(c => c.Name).IsUnique();
+                entity.HasIndex(c => c.Name)
+                    .IsUnique();
 
                 entity.HasData(
                     new IncidentCategory
@@ -111,7 +124,10 @@ namespace SecureIncidentReportingSystem.Data
                 );
             });
 
-            // Case assignment configuration
+            // ==========================================
+            // CASE ASSIGNMENT CONFIGURATION
+            // ==========================================
+
             builder.Entity<CaseAssignment>(entity =>
             {
                 entity.HasOne(a => a.Incident)
@@ -130,7 +146,10 @@ namespace SecureIncidentReportingSystem.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Case update configuration
+            // ==========================================
+            // CASE UPDATE CONFIGURATION
+            // ==========================================
+
             builder.Entity<CaseUpdate>(entity =>
             {
                 entity.Property(u => u.UpdateType)
@@ -150,7 +169,10 @@ namespace SecureIncidentReportingSystem.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Evidence configuration
+            // ==========================================
+            // EVIDENCE CONFIGURATION
+            // ==========================================
+
             builder.Entity<Evidence>(entity =>
             {
                 entity.Property(e => e.OriginalFileName)
@@ -175,7 +197,59 @@ namespace SecureIncidentReportingSystem.Data
                     .HasForeignKey(e => e.UploadedById)
                     .OnDelete(DeleteBehavior.Restrict);
             });
+
+            // ==========================================
+            // AUDIT LOG CONFIGURATION
+            // ==========================================
+
+            builder.Entity<AuditLog>(entity =>
+            {
+                entity.Property(a => a.Action)
+                    .HasMaxLength(150)
+                    .IsRequired();
+
+                entity.Property(a => a.EntityName)
+                    .HasMaxLength(100);
+
+                entity.Property(a => a.EntityId)
+                    .HasMaxLength(100);
+
+                entity.Property(a => a.IpAddress)
+                    .HasMaxLength(45);
+
+                entity.HasOne(a => a.User)
+                    .WithMany()
+                    .HasForeignKey(a => a.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(a => a.CreatedAtUtc);
+
+                entity.HasIndex(a => a.UserId);
+            });
+
+            // ==========================================
+            // INVESTIGATION NOTE CONFIGURATION
+            // ==========================================
+
+            builder.Entity<InvestigationNote>(entity =>
+            {
+                entity.Property(n => n.Note)
+                    .IsRequired();
+
+                entity.HasOne(n => n.Incident)
+                    .WithMany()
+                    .HasForeignKey(n => n.IncidentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(n => n.Author)
+                    .WithMany()
+                    .HasForeignKey(n => n.AuthorId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(n => n.IncidentId);
+
+                entity.HasIndex(n => n.AuthorId);
+            });
         }
     }
 }
-
