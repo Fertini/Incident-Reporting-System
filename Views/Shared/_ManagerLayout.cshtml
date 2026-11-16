@@ -2,14 +2,12 @@
 @using Microsoft.EntityFrameworkCore;
 
 @inject UserManager<ApplicationUser> UserManager
-@inject ApplicationDbContext Db
+@inject SecureIncidentReportingSystem.Data.ApplicationDbContext Db
 @{
     ViewData["Title"] = "Security Operations Center";
     var user = await UserManager.GetUserAsync(User);
-    // var unreadNoti = await Db.Notifications
-    //     .CountAsync(n => n.UserId == user!.Id && !n.IsRead);
-    // var unreadMsg = await Db.ReceivedMessages
-    //     .CountAsync(n => n.ReceiverId == user!.Id && !n.IsRead);
+    var unreadNoti = await Db.Notifications
+        .CountAsync(n => n.UserId == user!.Id && !n.IsRead);
     var role = User.IsInRole("Manager") ? "Manager" : "Reporter";
 }
 
@@ -40,7 +38,7 @@
                 <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "UnassignedIncidents" ? "active" : "")"
                    asp-controller="Incidents" asp-action="UnassignedIncidents">
                     <i class="fa-light fa-clipboard-list"></i> Unassigned Incidents
-                    @if (item.Label == "Unassigned Incidents" && Model.UnassignedIncidentsCount > 0)
+                    @if (Model.Label == "Unassigned Incidents" && Model.UnassignedIncidentsCount > 0)
                     {
                         <span class="badge-dot">@Model.UnassignedIncidentsCount</span>
                     }")
@@ -50,16 +48,20 @@
                 <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "PendingReviews" ? "active" : "")"
                    asp-controller="Incidents" asp-action="PendingReviews">
                     <i class="fa-solid fa-code-compare"></i> Pending Reviews
-                    @if (item.Label == "Pending Reviews" && Model.PendingReviewsCount > 0)
+                    @if (Model.Label == "Pending Reviews" && Model.PendingReviewsCount > 0)
                     {
                         <span class="badge-dot">@Model.PendingReviewsCount</span>
                     }")
                 </a>
 
-                <!--Inbox-->
-                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Inbox" ? "active" : "")"
+                <!--Notifications-->
+                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Notifications" ? "active" : "")"
                    asp-controller="Inbox" asp-action="Inbox">
-                   <i class="fa-solid fa-inbox"></i> Inbox
+                   <i class="fa-solid fa-inbox"></i> Notifications
+                   @if (unreadNoti > 0)
+                    {
+                        <span class="badge-dot">@unreadNoti</span>
+                    }
                </a>
 
                 <!--Reports-->
