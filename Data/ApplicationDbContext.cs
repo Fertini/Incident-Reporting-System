@@ -14,22 +14,47 @@ namespace SecureIncidentReportingSystem.Data
         {
         }
 
-        // Identity is inherited from IdentityDbContext<ApplicationUser>.
+        // ==========================================
+        // INCIDENT MANAGEMENT
+        // ==========================================
 
-        // Incident management
         public DbSet<Incident> Incidents => Set<Incident>();
-        public DbSet<IncidentCategory> IncidentCategories => Set<IncidentCategory>();
 
-        // Case management
-        public DbSet<CaseAssignment> CaseAssignments => Set<CaseAssignment>();
-        public DbSet<CaseUpdate> CaseUpdates => Set<CaseUpdate>();
+        public DbSet<IncidentCategory> IncidentCategories
+            => Set<IncidentCategory>();
 
-        // Evidence management
+        // ==========================================
+        // CASE MANAGEMENT
+        // ==========================================
+
+        public DbSet<CaseAssignment> CaseAssignments
+            => Set<CaseAssignment>();
+
+        public DbSet<CaseUpdate> CaseUpdates
+            => Set<CaseUpdate>();
+
+        // ==========================================
+        // EVIDENCE MANAGEMENT
+        // ==========================================
+
         public DbSet<Evidence> Evidence => Set<Evidence>();
 
-        // Audit and investigation management
+        // ==========================================
+        // AUDIT AND INVESTIGATION MANAGEMENT
+        // ==========================================
+
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
-        public DbSet<InvestigationNote> InvestigationNotes => Set<InvestigationNote>();
+
+        public DbSet<InvestigationNote> InvestigationNotes
+            => Set<InvestigationNote>();
+
+        // ==========================================
+        // NOTIFICATION MANAGEMENT
+        // ==========================================
+
+        public DbSet<Notification> Notifications
+            => Set<Notification>();
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -71,6 +96,7 @@ namespace SecureIncidentReportingSystem.Data
                     .HasForeignKey(i => i.CategoryId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
+
 
             // ==========================================
             // INCIDENT CATEGORY CONFIGURATION
@@ -124,6 +150,7 @@ namespace SecureIncidentReportingSystem.Data
                 );
             });
 
+
             // ==========================================
             // CASE ASSIGNMENT CONFIGURATION
             // ==========================================
@@ -145,6 +172,7 @@ namespace SecureIncidentReportingSystem.Data
                     .HasForeignKey(a => a.AssignedById)
                     .OnDelete(DeleteBehavior.Restrict);
             });
+
 
             // ==========================================
             // CASE UPDATE CONFIGURATION
@@ -168,6 +196,7 @@ namespace SecureIncidentReportingSystem.Data
                     .HasForeignKey(u => u.AuthorId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
+
 
             // ==========================================
             // EVIDENCE CONFIGURATION
@@ -198,6 +227,7 @@ namespace SecureIncidentReportingSystem.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
+
             // ==========================================
             // AUDIT LOG CONFIGURATION
             // ==========================================
@@ -227,6 +257,7 @@ namespace SecureIncidentReportingSystem.Data
                 entity.HasIndex(a => a.UserId);
             });
 
+
             // ==========================================
             // INVESTIGATION NOTE CONFIGURATION
             // ==========================================
@@ -249,6 +280,38 @@ namespace SecureIncidentReportingSystem.Data
                 entity.HasIndex(n => n.IncidentId);
 
                 entity.HasIndex(n => n.AuthorId);
+            });
+
+
+            // ==========================================
+            // NOTIFICATION CONFIGURATION
+            // ==========================================
+
+            builder.Entity<Notification>(entity =>
+            {
+                entity.Property(n => n.Title)
+                    .HasMaxLength(200)
+                    .IsRequired();
+
+                entity.Property(n => n.Message)
+                    .IsRequired();
+
+                entity.Property(n => n.NotificationType)
+                    .HasMaxLength(100);
+
+                entity.Property(n => n.RelatedEntityType)
+                    .HasMaxLength(100);
+
+                entity.HasOne(n => n.User)
+                    .WithMany()
+                    .HasForeignKey(n => n.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(n => n.UserId);
+
+                entity.HasIndex(n => new { n.UserId, n.IsRead });
+
+                entity.HasIndex(n => n.CreatedAtUtc);
             });
         }
     }
