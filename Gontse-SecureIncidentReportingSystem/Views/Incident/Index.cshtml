@@ -1,0 +1,77 @@
+@model IEnumerable<SecureIncidentReportingSystem.Models.Incident>
+
+@{
+    ViewData["Title"] = "Reported Incidents";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Reported Incidents</h2>
+            <p class="text-muted">View and monitor reported security incidents.</p>
+        </div>
+
+        <a asp-controller="Incident" asp-action="Create" class="btn btn-primary">
+            Report New Incident
+        </a>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Incident ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Date Reported</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var incident in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Incident" asp-action="Details" asp-route-id="@incident.IncidentId">
+                                    @incident.IncidentId
+                                </a>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Incident" asp-action="Details" asp-route-id="@incident.IncidentId">
+                                    @incident.Title
+                                </a>
+                            </td>
+
+                            <td>@incident.Category?.CategoryName</td>
+
+                            <td>@incident.Severity</td>
+
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @incident.Status
+                                </span>
+                            </td>
+
+                            <td>@incident.DateReported.ToString("dd MMM yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No incidents have been reported yet.
+        </div>
+    }
+
+</div>

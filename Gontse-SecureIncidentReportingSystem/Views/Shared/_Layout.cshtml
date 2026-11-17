@@ -1,0 +1,148 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Secure Incident Management</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SecureIncidentReportingSystem.styles.css" asp-append-version="true" />
+</head>
+
+<body class="dashboard-body">
+
+    <div class="app-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">🛡️</div>
+                <div>
+                    <h5>Secure Incident</h5>
+                    <small>CASE MANAGEMENT</small>
+                </div>
+            </div>
+
+            <div class="sidebar-section-label">MAIN MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+                    <span class="sidebar-icon">▦</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a asp-controller="Incident"
+                   asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Incident" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                    <span class="sidebar-icon">▤</span>
+                    <span>All Incidents</span>
+                </a>
+
+                <a asp-controller="Incident"
+                   asp-action="Create"
+                   class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")">
+                    <span class="sidebar-icon">＋</span>
+                    <span>Report Incident</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-section-label">ACCOUNT</div>
+
+            <nav class="sidebar-nav">
+
+                <a asp-controller="Account"
+                   asp-action="Login"
+                   class="sidebar-link">
+                    <span class="sidebar-icon">◉</span>
+                    <span>My Account</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="security-status">
+                    <span class="status-dot"></span>
+                    <div>
+                        <strong>System Status</strong>
+                        <small>Security monitoring active</small>
+                    </div>
+                </div>
+
+                <div class="sidebar-version">
+                    Secure Incident Management
+                    <br />
+                    Version 1.0
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <button class="sidebar-toggle"
+                            type="button"
+                            onclick="document.getElementById('sidebar').classList.toggle('sidebar-open')">
+                        ☰
+                    </button>
+
+                    <div>
+                        <div class="topbar-heading">
+                            Security Operations Centre
+                        </div>
+                        <div class="topbar-subheading">
+                            Incident Reporting & Case Management
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="topbar-right">
+                    <span class="system-badge">
+                        <span class="status-dot"></span>
+                        SYSTEM ONLINE
+                    </span>
+                    <div class="topbar-shield">🛡️</div>
+                </div>
+
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <main class="page-content" role="main">
+                @RenderBody()
+            </main>
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <span>© 2026 Secure Incident Management</span>
+                <span>Protecting information through effective incident management.</span>
+            </footer>
+
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
