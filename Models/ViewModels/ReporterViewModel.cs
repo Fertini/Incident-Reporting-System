@@ -1,6 +1,4 @@
 ﻿namespace SecureIncidentReportingSystem.Models.ViewModels
 {
-    public class ReporterViewModel
-    {
-    }
+    public class ReporterViewModel : DashboardViewModelBase {}
 }

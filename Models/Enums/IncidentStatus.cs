@@ -9,6 +9,7 @@ namespace SecureIncidentReportingSystem.Models.Enums
         Investigating = 4,
         Resolved = 5,
         Closed = 6,
-        Rejected = 7
+        Rejected = 7,
+        Updated = 8
     }
 }

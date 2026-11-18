@@ -1,0 +1,41 @@
+﻿@using SecureIncidentReportingSystem.Models
+@model IEnumerable<Notification>
+@{ ViewData["Title"] = "Notifications"; }
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Inbox</p>
+        <h1>Notifications</h1>
+        <p>Updates on incidents you’re involved in.</p>
+    </div>
+    <form asp-controller="Notifications" asp-action="MarkAllAsRead" method="post">
+        <app-button type="submit" variant="secondary" icon="fa-check-double" text="Mark all as read"></app-button>
+    </form>
+</div>
+
+<div class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty">You’re all caught up.</div>
+    }
+    else
+    {
+        foreach (var n in Model)
+        {
+            <div class="noti-item @(n.IsRead ? "" : "unread")">
+                <div>
+                    @if (n.RelatedEntityType == "Incident" && n.RelatedEntityId is int incidentId)
+                    {
+                        <a asp-controller="Incidents" asp-action="Details" asp-route-id="@incidentId"><strong>@n.Title</strong></a>
+                    }
+                    else
+                    {
+                        <strong>@n.Title</strong>
+                    }
+                    <p>@n.Message</p>
+                    <small>@n.CreatedAtUtc.ToString("dd MMM yyyy HH:mm")</small>
+                </div>
+            </div>
+        }
+    }
+</div>
