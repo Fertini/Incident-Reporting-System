@@ -1,0 +1,89 @@
+﻿
+@{
+    ViewData["Title"] = "Security Operations Center";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewData["Title"] - Sentinel Ops: Reporter</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <div class="app-main">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Reporter" asp-action="Dashboard">
+                <i class="fa fa-cube"></i> Sentinel Ops
+            </a>
+
+            <nav class="nav flex-column">
+                <!-- Dashboard -->
+                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")"
+                   asp-controller="Reporter" asp-action="Dashboard">
+                    <i class="fa-thin fa-grid-2"></i> Dashboard
+                </a>
+
+                <!-- My Incidents -->
+                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "MyIncidents" ? "active" : "")"
+                   asp-controller="Incidents" asp-action="MyIncidents">
+                    <i class="fa-light fa-clipboard-list"></i> My Incidents
+                </a>
+
+                <!-- Report Incident -->
+                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "ReportIncident" ? "active" : "")"
+                   asp-controller="Incidents" asp-action="ReportIncident">
+                    <i class="fa-solid fa-plus"></i> Report Incident
+                </a>
+
+                <!-- Inbox -->
+                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Inbox" ? "active" : "")"
+                   asp-controller="Inbox" asp-action="Inbox">
+                    <i class="fa-solid fa-inbox"></i> Inbox
+                </a>
+
+                <!-- Logout -->
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="nav-link text-danger border-0 bg-transparent" type="submit">
+                        <i class="fa fa-right-from-bracket"></i> Logout
+                    </button>
+                </form>
+            </nav>
+        </aside>
+
+        <main class="flex-grow-1">
+            <header class="topbar">
+                <h4 class="ms-auto me-auto">@ViewData["Title"]</h4>
+
+                <div class="mobile-brand">
+                    <div class="brand-mark">
+                        <i class="fa-solid fa-shield"></i>
+                    </div>
+                    Sentinel Ops
+                </div>
+
+                <div class="global-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" aria-label="Search"
+                           placeholder="Search cases, alerts, or indicators..." />
+                </div>
+
+                <div class="header-actions">
+                    <button class="icon-button" type="button" aria-label="Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                    </button>
+
+                    <button class="report-button" type="button" data-open-report>
+                        <i class="fa-solid fa-plus"></i> Report incident
+                    </button>
+                </div>
+            </header>
+
+            <section class="p-4">
+                @RenderBody()
+            </section>
+        </main>
+    </div>
+</body>
+</html>
