@@ -158,7 +158,7 @@ namespace SecureIncidentReportingSystem.Data
             builder.Entity<CaseAssignment>(entity =>
             {
                 entity.HasOne(a => a.Incident)
-                    .WithMany(i => i.Assignments)
+                    .WithMany(i =>i.Assignments)
                     .HasForeignKey(a => a.IncidentId)
                     .OnDelete(DeleteBehavior.Cascade);
 

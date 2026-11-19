@@ -1,0 +1,19 @@
+@using SecureIncidentReportingSystem.Models.ViewModels
+@model IncidentsViewModel
+@{
+    Layout = User.IsInRole("Reporter") ? "_ReporterLayout" : "_ManagerLayout";
+    ViewData["Title"] = Model.Title;
+    ViewData["ShowReporter"] = !User.IsInRole("Reporter");
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Security Operations Center</p>
+        <h1>@Model.Title</h1>
+        <p>@Model.Subtitle</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-heading"><div><h2>Incident queue</h2><p>@Model.Incidents.Count incident(s)</p></div></div>
+    @await Html.PartialAsync("_IncidentTable", Model.Incidents)
+</div>

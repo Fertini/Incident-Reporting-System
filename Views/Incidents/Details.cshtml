@@ -1,5 +1,218 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@using SecureIncidentReportingSystem.Models.Enums
+@using SecureIncidentReportingSystem.Models.ViewModels
+@using SecureIncidentReportingSystem.TagHelpers
+@model IncidentDetailsViewModel
 @{
+    var i = Model.Incident;
+    var isManager = User.IsInRole("Manager");
+    var isReporter = User.IsInRole("Reporter");
+    Layout = isReporter ? "_ReporterLayout" : "_ManagerLayout";
+    ViewData["Title"] = i.ReferenceNumber;
+    var sev = i.Severity.ToString();
+    var status = i.Status.ToString();
+    var current = Model.Assignments.FirstOrDefault(a => a.UnassignedAtUtc == null);   // the active assignment
+    var isClosed = i.Status is IncidentStatus.Resolved or IncidentStatus.Closed or IncidentStatus.Rejected;
 }
+<!--Top heading-->
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">@i.ReferenceNumber</p>
+        <h1>@i.Title</h1>
+        <p><span class="pill @sev.ToLowerInvariant()">@sev</span> <span class="status @status.ToLowerInvariant()">@TextDisplay.Words(status)</span></p>
+    </div>
+    <a class="back-link" asp-controller="Incidents" asp-action="@(isReporter ? "MyIncidents" : "Index")">
+        <i class="fa-solid fa-arrow-left"></i> Back to incidents
+    </a>
+</div>
+
+<!--Incident Details-->
+<div class="details-grid">
+    <div>
+        <div class="panel">
+            <div class="panel-heading"><h2>Description</h2></div>
+            <div class="panel-body prewrap">@i.Description</div>
+        </div>
+
+        <div class="panel"> 
+            <!--Evidence Panel-->
+            <div class="panel-heading"><div><h2>Evidence</h2><p>@Model.Evidence.Count file(s)</p></div></div>
+            @if (Model.Evidence.Any())
+            {
+                <div class="table-scroll">
+                    <table class="case-table">
+                        <thead><tr><th>File</th><th>Size</th><th>Uploaded by</th><th>Date</th></tr></thead>
+                        <tbody>
+                        @foreach (var e in Model.Evidence)
+                        {
+                            <tr>
+                                <td><a asp-controller="Incidents" asp-action="DownloadEvidence" asp-route-id="@e.Id"><i class="fa-solid fa-paperclip"></i> @e.OriginalFileName</a></td>
+                                <td>@((e.FileSizeBytes / 1024.0).ToString("0.#")) KB</td>
+                                <td>@UserDisplay.Name(e.UploadedBy)</td>
+                                <td>@e.UploadedAtUtc.ToString("dd MMM yyyy HH:mm")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty">No evidence has been uploaded.</div>
+            }
+            <!--Add Evidence-->
+            @if (isReporter)
+            {
+                <form asp-controller="Incidents" asp-action="UploadEvidence" method="post" enctype="multipart/form-data" class="inline-form" style="padding-top:16px">
+                    <input type="hidden" name="id" value="@i.Id" />
+                    <input type="file" name="file" class="form-control" accept=".jpg,.jpeg,.png,.pdf" required />
+                    <app-button type="submit" variant="primary" icon="fa-upload" text="Add evidence"></app-button>
+                </form>
+            }
+        </div>
+
+        <div class="panel">
+            <!--Incident Activity-->
+            <div class="panel-heading"><h2>Activity</h2></div>
+            @if (Model.Updates.Any())
+            {
+                <div class="timeline">
+                    @foreach (var u in Model.Updates)
+                    {
+                        <div>
+                            <i></i>
+                            <span>
+                                <strong>@TextDisplay.Words(u.UpdateType.ToString())</strong>
+                                <small>@u.Description</small>
+                                <em>@UserDisplay.Name(u.Author) · @u.CreatedAtUtc.ToString("dd MMM yyyy HH:mm")</em>
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty">No updates have been recorded yet.</div>
+            }
+        </div>
+
+        @if (Model.Assignments.Any())
+        {
+            <div class="panel">
+                <!--Assignment History-->
+                <div class="panel-heading"><h2>Assignment history</h2></div>
+                <div class="table-scroll">
+                    <table class="case-table">
+                        <thead><tr><th>Analyst</th><th>Assigned by</th><th>Assigned</th><th>Ended</th><th>Note</th></tr></thead>
+                        <tbody>
+                        @foreach (var a in Model.Assignments)
+                        {
+                            <tr>
+                                <td>@UserDisplay.Name(a.Analyst)</td>
+                                <td>@UserDisplay.Name(a.AssignedBy)</td>
+                                <td>@a.AssignedAtUtc.ToString("dd MMM yyyy HH:mm")</td>
+                                <td>@(a.UnassignedAtUtc?.ToString("dd MMM yyyy HH:mm") ?? "—")</td>
+                                <td>@a.AssignmentNote</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div>
+        <!--Case Details-->
+        <div class="panel">
+            <div class="panel-heading"><h2>Case details</h2></div>
+            <div class="detail-fields">
+                <label>Category <span>@(i.Category?.Name ?? "Uncategorised")</span></label>
+                @if (!string.IsNullOrWhiteSpace(i.AffectedSystem))
+                {
+                    <label>Affected system <span>@i.AffectedSystem</span></label>
+                }
+                <label>Reported by <span>@UserDisplay.Name(i.Reporter)</span></label>
+                <label>Date reported <span>@i.SubmittedAtUtc.ToString("dd MMM yyyy HH:mm")</span></label>
+                <label>Last updated <span>@i.UpdatedAtUtc.ToString("dd MMM yyyy HH:mm")</span></label>
+                <label>Assigned to
+                    <span>
+                        @if (current != null) { @UserDisplay.Name(current.Analyst) }
+                        else { <span class="muted">Unassigned</span> }
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading"><h2>Severity</h2></div>
+            <!--Manager changes incident severity-->
+            @if (isManager)
+            {
+                <form asp-controller="Incidents" asp-action="SetSeverity" method="post" class="inline-form" style="padding-top:16px">
+                    <input type="hidden" name="id" value="@i.Id" />
+                    <select name="severity" class="form-control" aria-label="Severity">
+                        @foreach (var s in Enum.GetValues<IncidentSeverity>())
+                        {
+                            <option value="@s" selected="@(s == i.Severity)">@s</option>
+                        }
+                    </select>
+                    <app-button type="submit" variant="primary" text="Save"></app-button>
+                </form>
+            }
+            else
+            {
+                <div class="detail-fields"><label>Current severity <span><span class="pill @sev.ToLowerInvariant()">@sev</span></span></label></div>
+                <p class="side-note">Severity is set by a manager after review.</p>
+            }
+        </div>
+
+        <!--Managers can review Incidents-->
+        @if (isManager && (i.Status is IncidentStatus.Submitted or IncidentStatus.UnderReview or IncidentStatus.Resolved))
+        {
+            <div class="panel">
+                <div class="panel-heading"><h2>Review</h2></div>
+                <form asp-controller="Incidents" asp-action="SetStatus" method="post" class="inline-form" style="padding-top:16px">
+                    <input type="hidden" name="id" value="@i.Id" />
+                    <input type="text" name="remark" class="form-control" placeholder="Remark (required to reject)" maxlength="500" aria-label="Remark" />
+                    @if (i.Status == IncidentStatus.Submitted)
+                    {
+                        <app-button type="submit" variant="primary" text="Start review" name="status" value="UnderReview"></app-button>
+                    }
+                    @if (i.Status is IncidentStatus.Submitted or IncidentStatus.UnderReview)
+                    {
+                        <app-button type="submit" variant="danger" text="Reject" name="status" value="Rejected"></app-button>
+                    }
+                    @if (i.Status == IncidentStatus.Resolved)
+                    {
+                        <app-button type="submit" variant="primary" text="Close incident" name="status" value="Closed"></app-button>
+                    }
+                </form>
+            </div>
+        }
+        
+        <!--Managers assigns analyst to the incident-->
+        @if (isManager && !isClosed)
+        {
+            <div class="panel">
+                <div class="panel-heading"><h2>@(current == null ? "Assign analyst" : "Reassign analyst")</h2></div>
+                <!--List of analysts-->
+                @if (Model.Analysts.Any())
+                {
+                    <form asp-controller="Incidents" asp-action="AssignAnalyst" method="post" class="inline-form" style="padding-top:16px">
+                        <input type="hidden" name="id" value="@i.Id" />
+                        <select name="analystId" class="form-control" aria-label="Analyst" required>
+                            <option value="">Select an analyst</option>
+                            @foreach (var a in Model.Analysts) { <option value="@a.Value">@a.Text</option> }
+                        </select>
+                        <input type="text" name="note" class="form-control" placeholder="Note for the analyst (optional)" maxlength="500" aria-label="Assignment note" />
+                        <app-button type="submit" variant="primary" text="Assign"></app-button>
+                    </form>
+                }
+                else
+                {
+                    <p class="side-note" style="padding-top:16px">No active users have the Analyst role yet.</p>
+                }
+            </div>
+        }
+    </div>
+</div>
