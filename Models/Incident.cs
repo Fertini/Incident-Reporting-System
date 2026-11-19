@@ -1,44 +1,42 @@
 
-using SecureIncidentReportingSystem.Models.Enums;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SecureIncidentReportingSystem.Models
 {
     public class Incident
     {
-        public int Id { get; set; }
+        [Key]
+        public int IncidentId { get; set; }
 
-        public string ReferenceNumber { get; set; } = string.Empty;
-
+        [Required]
+        [StringLength(150)]
         public string Title { get; set; } = string.Empty;
 
+        [Required]
         public string Description { get; set; } = string.Empty;
 
-        public string? AffectedSystem { get; set; }
-
-        public IncidentSeverity Severity { get; set; }
-
-        public IncidentStatus Status { get; set; }
-            = IncidentStatus.Submitted;
-
+        [Required]
         public int CategoryId { get; set; }
 
-        public IncidentCategory Category { get; set; } = null!;
+        [ForeignKey(nameof(CategoryId))]
+        public Category? Category { get; set; }
 
-        public string ReporterId { get; set; } = string.Empty;
+        [Required]
+        [StringLength(20)]
+        public string Severity { get; set; } = string.Empty;
 
-        public ApplicationUser Reporter { get; set; } = null!;
+        [Required]
+        [StringLength(30)]
+        public string Status { get; set; } = "Reported";
 
-        public DateTime SubmittedAtUtc { get; set; } = DateTime.UtcNow;
+        [Required]
+        public int ReportedByEmployeeId { get; set; }
 
-        public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+        [ForeignKey(nameof(ReportedByEmployeeId))]
+        public Employee? ReportedByEmployee { get; set; }
 
-        public ICollection<CaseAssignment> Assignments { get; set; }
-            = new List<CaseAssignment>();
-
-        public ICollection<CaseUpdate> Updates { get; set; }
-            = new List<CaseUpdate>();
-
-        public ICollection<Evidence> EvidenceItems { get; set; }
-            = new List<Evidence>();
+        public DateTime DateReported { get; set; } = DateTime.Now;
     }
 }
