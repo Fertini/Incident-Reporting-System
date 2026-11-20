@@ -1,3 +1,18 @@
 ﻿@{
-    Layout = "_Layout";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "_AdminLayout";
+    } else if (User.IsInRole("Manager"))
+    {
+        Layout = "_ManagerLayout";
+    } else if (User.IsInRole("SecurityAnalyst"))
+    {
+        Layout = "_SecurityAnalystLayout";
+    } else if (User.IsInRole("Reporter"))
+    {
+        Layout = "_ReporterLayout";
+    } else 
+    {
+        Layout = "_Layout";
+    }
 }
