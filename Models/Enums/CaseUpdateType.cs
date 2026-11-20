@@ -1,4 +1,3 @@
-
 namespace SecureIncidentReportingSystem.Models.Enums
 {
     public enum CaseUpdateType
