@@ -3,27 +3,27 @@ using SecureIncidentReportingSystem.Models;
 
 namespace SecureIncidentReportingSystem.Controllers
 {
-    // TEMPORARY: dummy data so the views can be built. Backend replaces this.
+    // TEMPORARY: dummy data with the real shape. Backend replaces _users with a UserManager query.
     public class AdminController : Controller
     {
         private static readonly List<AdminUserViewModel> _users = new()
         {
-            new() { UserId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
-                    FullName = "Neo Mabeba", Username = "nmabeba", Email = "neo@example.com",
-                    Role = "Manager", IsActive = true, CreatedAt = DateTime.Now.AddDays(-30) },
-            new() { UserId = Guid.Parse("22222222-2222-2222-2222-222222222222"),
-                    FullName = "Dineo Feliti", Username = "dfeliti", Email = "dineo@example.com",
-                    Role = "SecurityAnalyst", IsActive = true, CreatedAt = DateTime.Now.AddDays(-20) },
-            new() { UserId = Guid.Parse("33333333-3333-3333-3333-333333333333"),
-                    FullName = "Test Employee", Username = "temp", Email = "emp@example.com",
-                    Role = "Employee", IsActive = false, CreatedAt = DateTime.Now.AddDays(-5) }
+            new() { Id = "u1", FirstName = "Neo", LastName = "Mabeba", UserName = "nmabeba",
+                    Email = "neo@example.com", Role = "Manager", IsActive = true,
+                    CreatedAtUtc = DateTime.UtcNow.AddDays(-30) },
+            new() { Id = "u2", FirstName = "Dineo", LastName = "Feliti", UserName = "dfeliti",
+                    Email = "dineo@example.com", Role = "SecurityAnalyst", IsActive = true,
+                    CreatedAtUtc = DateTime.UtcNow.AddDays(-20) },
+            new() { Id = "u3", FirstName = "Test", LastName = "Employee", UserName = "temp",
+                    Email = "emp@example.com", Role = "Employee", IsActive = false,
+                    CreatedAtUtc = DateTime.UtcNow.AddDays(-5) }
         };
 
         public IActionResult Index() => View(_users);
 
-        public IActionResult Details(Guid id)
+        public IActionResult Details(string id)
         {
-            var user = _users.FirstOrDefault(u => u.UserId == id);
+            var user = _users.FirstOrDefault(u => u.Id == id);
             if (user == null) return NotFound();
             return View(user);
         }

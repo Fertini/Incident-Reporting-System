@@ -17,14 +17,14 @@
     {
         <tr>
             <td>@u.FullName</td>
-            <td>@u.Username</td>
+            <td>@u.UserName</td>
             <td>@u.Email</td>
             <td>@u.Role</td>
             <td>
                 @if (u.IsActive) { <span class="badge bg-success">Active</span> }
                 else { <span class="badge bg-secondary">Deactivated</span> }
             </td>
-            <td><a asp-action="Details" asp-route-id="@u.UserId" class="btn btn-sm btn-outline-primary">View</a></td>
+            <td><a asp-action="Details" asp-route-id="@u.uId" class="btn btn-sm btn-outline-primary">View</a></td>
         </tr>
     }
     </tbody>

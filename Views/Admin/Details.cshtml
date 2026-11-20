@@ -11,7 +11,7 @@
     <dd class="col-sm-9">@Model.FullName</dd>
 
     <dt class="col-sm-3">Username</dt>
-    <dd class="col-sm-9">@Model.Username</dd>
+    <dd class="col-sm-9">@Model.UserName</dd>
 
     <dt class="col-sm-3">Email</dt>
     <dd class="col-sm-9">@Model.Email</dd>
@@ -26,7 +26,7 @@
     </dd>
 
     <dt class="col-sm-3">Created</dt>
-    <dd class="col-sm-9">@Model.CreatedAt.ToString("dd MMM yyyy")</dd>
+    <dd class="col-sm-9">@Model.CreatedAtUtc.ToString("dd MMM yyyy")</dd>
 </dl>
 
 <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
