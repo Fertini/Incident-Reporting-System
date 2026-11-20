@@ -60,7 +60,7 @@ namespace SecureIncidentReportingSystem
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}");
+                pattern: "{controller=Manager}/{action=Dashboard}/{id?}");
 
             app.Run();
         }
