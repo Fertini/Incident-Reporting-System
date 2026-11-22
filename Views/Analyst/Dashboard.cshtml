@@ -1,0 +1,29 @@
+@using SecureIncidentReportingSystem.Models.ViewModels
+@model AnalystViewModel
+@{
+    Layout = "_AnalystLayout";
+    ViewData["Title"] = "Dashboard";
+    ViewData["ShowReporter"] = false;
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Security Operations Center</p>
+        <h1>Good @Model.Greeting, @Model.DisplayName</h1>
+        <p>Here's the status of the incidents assigned to you.</p>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card blue"><div class="stat-top">Assigned to me</div><strong>@Model.Total</strong><p>All cases</p></div>
+    <div class="stat-card orange"><div class="stat-top">New</div><strong>@Model.Assigned</strong><p>Not started</p></div>
+    <div class="stat-card red"><div class="stat-top">Investigating</div><strong>@Model.Investigating</strong><p>In progress</p></div>
+    <div class="stat-card green"><div class="stat-top">Resolved</div><strong>@Model.Resolved</strong><p>Completed cases</p></div>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <div><h2>Recent assigned incidents</h2><p>Your latest cases</p></div>
+        <a class="link-button" asp-controller="Incidents" asp-action="MyAssignedIncidents">View all <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    @await Html.PartialAsync("_IncidentTable", Model.Recent)
+</div>
