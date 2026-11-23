@@ -190,6 +190,22 @@
             </div>
         }
         
+                <!--Analyst updates the status of an assigned incident-->
+        @if (User.IsInRole("Analyst") && (Model.Incident.Status.ToString() is "Assigned" or "Investigating"))
+        {
+            <div class="panel">
+                <div class="panel-heading"><h2>Update status</h2></div>
+                <form asp-controller="Incidents" asp-action="UpdateIncidentStatus" method="post" class="inline-form" style="padding-top:16px">
+                    <input type="hidden" name="id" value="@Model.Incident.Id" />
+                    <select name="newStatus" class="form-control" aria-label="Status" required>
+                        <option value="">Select a status</option>
+                        <option value="Investigating">Investigating</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </form>
+            </div>
+        }
         <!--Managers assigns analyst to the incident-->
         @if (isManager && !isClosed)
         {
