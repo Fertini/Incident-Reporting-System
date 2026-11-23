@@ -298,13 +298,13 @@ namespace SecureIncidentReportingSystem.Controllers
         // ============ Security Analyst =========== //
 
         // VIEW CURRENT ASSIGNED INCIDENTS
-        [Authorize(Roles = "SecurityAnalyst")]
+        [Authorize(Roles = "Analyst")]
         public async Task<IActionResult> MyAssignedIncidents()// Fetch incidents assigned to the currently logged-in analyst user
         => await ListView(IncidentsWithDetails().Where(i => i.Assignments.Any(a => a.AnalystId == CurrentUserId)),
                 "My assigned incidents", "Cases assigned to you");
 
         // UPDATE INCIDENT STATUS
-        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "SecurityAnalyst")]
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Analyst")]
         public async Task<IActionResult> UpdateIncidentStatus(int id, IncidentStatus newStatus)
         {
             if (!AnalystStatuses.Contains(newStatus)) return BadRequest();
@@ -401,7 +401,7 @@ namespace SecureIncidentReportingSystem.Controllers
         }
 
          // UPLOAD INCIDENT EVIDENCE
-        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Reporter,SecurityAnalyst")]
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Reporter,Analyst")]
         [RequestSizeLimit(11_000_000)]
         public async Task<IActionResult> UploadEvidence(int id, IFormFile? file)
         {
@@ -430,7 +430,7 @@ namespace SecureIncidentReportingSystem.Controllers
                 TempData["SuccessMessage"] = "Evidence uploaded.";
                 return RedirectToAction(nameof(Details), new { id });
             }
-            else if (User.IsInRole("SecurityAnalyst"))
+            else if (User.IsInRole("Analyst"))
             {
                 var incident = await _context.CaseAssignments
                                 .Include(i => i.Incident)
