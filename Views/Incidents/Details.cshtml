@@ -6,7 +6,7 @@
     var i = Model.Incident;
     var isManager = User.IsInRole("Manager");
     var isReporter = User.IsInRole("Reporter");
-    Layout = isReporter ? "_ReporterLayout" : "_ManagerLayout";
+    var isAnalyst = User.IsInRole("Analyst");
     ViewData["Title"] = i.ReferenceNumber;
     var sev = i.Severity.ToString();
     var status = i.Status.ToString();
@@ -60,7 +60,7 @@
                 <div class="empty">No evidence has been uploaded.</div>
             }
             <!--Add Evidence-->
-            @if (isReporter)
+            @if (isReporter || isAnalyst)
             {
                 <form asp-controller="Incidents" asp-action="UploadEvidence" method="post" enctype="multipart/form-data" class="inline-form" style="padding-top:16px">
                     <input type="hidden" name="id" value="@i.Id" />
@@ -191,7 +191,7 @@
         }
         
                 <!--Analyst updates the status of an assigned incident-->
-        @if (User.IsInRole("Analyst") && (Model.Incident.Status.ToString() is "Assigned" or "Investigating"))
+        @if (isAnalyst && (Model.Incident.Status.ToString() is "Assigned" or "Investigating"))
         {
             <div class="panel">
                 <div class="panel-heading"><h2>Update status</h2></div>
