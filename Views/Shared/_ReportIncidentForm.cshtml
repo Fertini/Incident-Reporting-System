@@ -1,0 +1,48 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@using Microsoft.EntityFrameworkCore
+@using SecureIncidentReportingSystem.Models.ViewModels
+@model ReportIncidentViewModel
+@inject SecureIncidentReportingSystem.Data.ApplicationDbContext Db
+@{
+    // loading categories and severity levels 
+    var categories = await Db.IncidentCategories.AsNoTracking()
+        .Where(c => c.IsActive).OrderBy(c => c.Name)
+        .Select(c => new SelectListItem(c.Name, c.Id.ToString())).ToListAsync();
+    var severities = new[] { "Low", "Medium", "High", "Critical" }.Select(s => new SelectListItem(s, s)).ToList();
+    var error = TempData["ReportError"] as string;   // only set when JS is off and the plain POST failed
+}
+<div class="app-modal-backdrop" data-report-modal @(error == null ? "hidden" : "") role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="app-modal">
+        <div class="modal-title">
+            <div>
+                <span>NEW INCIDENT</span>
+                <h2 id="reportTitle">Report a security incident</h2>
+                <p>Provide the initial details and attach evidence to support your report.</p>
+            </div>
+            <button type="button" data-close-report aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <report-incident-form action="@Url.Action("Create", "Incidents")">
+            <app-input name="IncidentTitle" label="Incident title" placeholder="Briefly describe what happened" max-length="200" required="true"></app-input>
+
+            <div class="form-row">
+                <!-- Disabled on purpose: only a manager can set severity. The server ignores it either way. -->
+                <app-select name="IncidentSeverity" label="Severity" options="@severities" value="Medium" disabled="true" hint="A manager sets this after review"></app-select>
+                <app-select name="CategoryId" label="Category" options="@categories" placeholder="Select a category" required="true"></app-select>
+            </div>
+
+            <app-textarea name="IncidentDescription" label="Description" placeholder="Include affected systems, observed behavior, and when it started…" rows="4" max-length="4000" required="true"></app-textarea>
+
+            <app-input name="AffectedSystem" label="Affected System" placeholder="[Optional] Briefly state which system was affected" max-length="200"></app-input>
+
+            <app-input type="file" name="IncidentEvidence" label="Evidence" hint="Import evidence supporting this incident report (JPG, PNG or PDF, max 10 MB)" required="true"></app-input>
+
+            <div class="form-error">@error</div>
+
+            <div class="modal-actions">
+                <app-button variant="secondary" text="Cancel" data-close-report="true"></app-button>
+                <app-button type="submit" variant="primary"><span data-submit-label>Create incident</span></app-button>
+            </div>
+        </report-incident-form>
+    </div>
+</div>

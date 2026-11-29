@@ -1,0 +1,115 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using SecureIncidentReportingSystem.Models
+@using SecureIncidentReportingSystem.Models.ViewModels
+@using SecureIncidentReportingSystem.Models.Enums
+@using SecureIncidentReportingSystem.TagHelpers
+@inject UserManager<ApplicationUser> UserManager
+@inject SecureIncidentReportingSystem.Data.ApplicationDbContext Db
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var unread = user == null ? 0 : await Db.Notifications.CountAsync(n => n.UserId == user.Id && !n.IsRead);
+    var unassigned = await Db.Incidents.CountAsync(i => !i.Assignments.Any(a => a.UnassignedAtUtc == null)
+        && i.Status != IncidentStatus.Resolved && i.Status != IncidentStatus.Closed && i.Status != IncidentStatus.Rejected);
+    var pending = await Db.Incidents.CountAsync(i => i.Status == IncidentStatus.Submitted || i.Status == IncidentStatus.UnderReview);
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string c, string a) => ctrl == c && act == a ? "active" : "";
+    var title = ViewData["Title"]?.ToString() ?? "Security Operations Center";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title - Sentinal Ops: Manager</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+
+<body>
+   <div class="app-main">
+        <!-------------------------------------------------Side bar---------------------------------------------->
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Manager" asp-action="Dashboard">
+                <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span><span>Sentinal Ops</span>
+            </a>
+                <!------------------------------------------Navigation----------------------------------------->
+            <p class="side-label">Operations</p>
+            <nav class="side-nav">
+
+                <!--Dashboard-->
+                <a class="nav-link @Active("Manager", "Dashboard")" asp-controller="Manager" asp-action="Dashboard">
+                    <i class="fa-solid fa-table-cells-large"></i> Dashboard
+                </a>
+
+                <!--All Incidents-->
+                <a class="nav-link @Active("Incidents", "Index")" asp-controller="Incidents" asp-action="Index">
+                    <i class="fa-solid fa-shield-halved"></i> All Incidents
+                </a>
+
+                <!--Unassigned Incidents-->
+                <a class="nav-link @Active("Incidents", "UnassignedIncidents")" asp-controller="Incidents" asp-action="UnassignedIncidents">
+                    <i class="fa-solid fa-user-plus"></i> Unassigned
+                    @if (unassigned > 0) { <span class="badge-dot">@unassigned</span> }
+                </a>
+
+                <!--Incidents Pending Review-->
+                <a class="nav-link @Active("Incidents", "PendingReview")" asp-controller="Incidents" asp-action="PendingReview">
+                    <i class="fa-solid fa-code-compare"></i> Pending Reviews
+                    @if (pending > 0) { <span class="badge-dot">@pending</span> }
+                </a>
+
+                <!--Notifications-->
+                <a class="nav-link @Active("Notifications", "Notifications")" asp-controller="Notifications" asp-action="Notifications">
+                    <i class="fa-solid fa-inbox"></i> Notifications
+                    @if (unread > 0) { <span class="badge-dot">@unread</span> }
+                </a>
+            </nav>
+                <!--Logout button-->
+            <div class="sidebar-bottom">
+                <div class="user-card">
+                    <div class="avatar">@UserDisplay.Initials(user)</div>
+                    <span><strong>@UserDisplay.Name(user)</strong><small>Manager</small></span>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <app-button type="submit" variant="plain" class="nav-link nav-logout" icon="fa-right-from-bracket" text="Log out"></app-button>
+                </form>
+            </div>
+        </aside>
+
+        <!--Top Bar-->
+        <div class="main-content">
+            <header class="topbar">
+                <!--heading-->
+                <div class="mobile-brand"><span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span>Sentinal Ops</div>
+
+                <!--search bar-->
+                <form method="get" asp-controller="Incidents" asp-action="Search" class="global-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <app-input type="search" name="query" label="Search" placeholder="Search cases, alerts, or indicators…" bare="true"></app-input>
+                </form>
+
+                <!--notification and report buttons-->
+                <div class="header-actions">
+                    <a class="icon-button" asp-controller="Notifications" asp-action="Notifications" aria-label="Notifications">
+                        <i class="fa-solid fa-bell"></i>@if (unread > 0) { <i class="dot"></i> }
+                    </a>
+                    <app-button variant="plain" class="report-button" icon="fa-plus" text="Report incident" data-open-report="true"></app-button>
+                </div>
+            </header>
+
+            <section class="content">
+            @if (TempData["SuccessMessage"] is string ok) { <div class="flash flash-ok">@ok</div> }
+            @if (TempData["Error"] is string err) { <div class="flash flash-error">@err</div> }
+            @RenderBody()
+        </section>
+        </div>
+    </div>
+
+@await Html.PartialAsync("_ReportIncidentForm", new ReportIncidentViewModel())
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

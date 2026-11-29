@@ -1,0 +1,29 @@
+﻿@using SecureIncidentReportingSystem.Models.ViewModels
+@model ManagerViewModel
+@{
+    Layout = "_ManagerLayout";
+    ViewData["Title"] = "Dashboard";
+    ViewData["ShowReporter"] = true;
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Security Operations Center</p>
+        <h1>Good @Model.Greeting, @Model.DisplayName</h1>
+        <p>Assign cases, set priorities and keep an eye on what needs attention.</p>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card red"><div class="stat-top">Open incidents</div><strong>@Model.Open</strong><p>Across the company</p></div>
+    <div class="stat-card orange"><div class="stat-top">Critical severity</div><strong>@Model.CriticalOpen.ToString("00")</strong><p>Immediate response</p></div>
+    <div class="stat-card blue"><div class="stat-top">Unassigned</div><strong>@Model.Unassigned</strong><p>Need an analyst</p></div>
+    <div class="stat-card green"><div class="stat-top">Pending review</div><strong>@Model.PendingReview</strong><p>Newly submitted</p></div>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <div><h2>Unassigned queue</h2><p>Incidents waiting for an analyst</p></div>
+        <a class="link-button" asp-controller="Incidents" asp-action="UnassignedIncidents">View all <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    @await Html.PartialAsync("_IncidentTable", Model.Recent)
+</div>
