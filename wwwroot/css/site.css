@@ -1,4 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap");
+
+/* ==========================================
+   SECURE INCIDENT REPORTING SYSTEM
+   Modern Cybersecurity Dashboard Theme
+   ========================================== */
 
 :root {
     --bs-primary: #166f65;
@@ -30,12 +34,19 @@
     --green: #2eaa7b;
 }
 
-*, *::before, *::after {
-    box-sizing: border-box;
+/* GENERAL */
+
+html {
+    font-size: 16px;
+    min-height: 100%;
 }
 
-html, body {
+body.dashboard-body {
     margin: 0;
+    background: var(--background);
+    color: var(--text-dark);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
 }
 
 body {
@@ -55,10 +66,7 @@ h1, h2, h3, p {
     margin: 0;
 }
 
-* {
-    scrollbar-width: thin;
-    scrollbar-color: #cbd2dd transparent;
-}
+/* SIDEBAR */
 
 /* ---------- main + sidebar ---------- */
 .app-main {
@@ -116,7 +124,7 @@ h1, h2, h3, p {
 .side-nav {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
 }
 
 .sidebar .nav-link {
@@ -447,7 +455,6 @@ h1, h2, h3, p {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #e9ecf1;
 }
 
     .panel-heading h2 {
@@ -469,7 +476,6 @@ h1, h2, h3, p {
     align-items: center;
     gap: 6px;
     font-size: 11px;
-    font-weight: 600;
 }
 
 .table-scroll {
@@ -963,23 +969,20 @@ h1, h2, h3, p {
     margin-bottom: 8px;
 }
 
-    .modal-title span {
-        color: #13786c;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 1px;
-    }
+.bg-danger {
+    background: #FCE8E9 !important;
+    color: #BA3948 !important;
+}
 
     .modal-title h2 {
         margin-top: 5px;
         font: 700 21px "Manrope", sans-serif;
     }
 
-    .modal-title p {
-        margin-top: 5px;
-        color: #7a8495;
-        font-size: 11px;
-    }
+.bg-info {
+    background: #E1F3FC !important;
+    color: #1878A6 !important;
+}
 
     .modal-title button {
         align-self: flex-start;
@@ -989,13 +992,10 @@ h1, h2, h3, p {
         cursor: pointer;
     }
 
-.modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 9px;
-    margin-top: 22px;
-    padding-top: 17px;
-    border-top: 1px solid #e9edf1;
+.alert {
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
 }
 
 /* ---------- Notifications ---------- */
@@ -1113,9 +1113,8 @@ h1, h2, h3, p {
         gap: 9px;
     }
 
-    .stat-card {
-        min-height: 120px;
-        padding: 15px;
+    .topbar-heading {
+        font-size: 12px;
     }
 }
 
