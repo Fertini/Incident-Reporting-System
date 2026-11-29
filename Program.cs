@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SecureIncidentReportingSystem.Data;
@@ -8,7 +7,7 @@ namespace SecureIncidentReportingSystem
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -40,9 +39,65 @@ namespace SecureIncidentReportingSystem
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.LogoutPath = "/Account/Logout";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+                options.SlidingExpiration = true;
+            });
+
+            builder.Services.AddScoped<SecureIncidentReportingSystem.Services.IEmailSender,
+                SecureIncidentReportingSystem.Services.SmtpEmailSender>();
+
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                try
+                {
+                    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+                    foreach (var roleName in new[] { "Admin", "Manager", "Analyst", "Reporter" })
+                    {
+                        if (!await roleManager.RoleExistsAsync(roleName))
+                            await roleManager.CreateAsync(new IdentityRole(roleName));
+                    }
+
+                    var adminEmail = app.Configuration["SeedAdmin:Email"] ?? "admin@incident.local";
+                    var adminUser = await userManager.FindByEmailAsync(adminEmail);
+
+                    if (adminUser == null)
+                    {
+                        adminUser = new ApplicationUser
+                        {
+                            UserName = adminEmail,
+                            Email = adminEmail,
+                            FirstName = "System",
+                            LastName = "Administrator",
+                            EmailConfirmed = true,
+                            IsActive = true
+                        };
+
+                        var adminPassword = app.Configuration["SeedAdmin:Password"] ?? "Admin123!Strong";
+                        var created = await userManager.CreateAsync(adminUser, adminPassword);
+                        if (created.Succeeded)
+                            await userManager.AddToRoleAsync(adminUser, "Admin");
+                    }
+                    else if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+                    {
+                        await userManager.AddToRoleAsync(adminUser, "Admin");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+                    logger.LogError(ex, "Could not seed Identity roles or the administrator because the database is unavailable. The application will continue running.");
+                }
+            }
 
             if (!app.Environment.IsDevelopment())
             {
@@ -62,7 +117,7 @@ namespace SecureIncidentReportingSystem
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
