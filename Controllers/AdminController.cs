@@ -58,7 +58,7 @@ namespace SecureIncidentReportingSystem.Controllers
 
             var result = await _users.AddToRoleAsync(user, role);
             if (!result.Succeeded)
-            {
+        {
                 TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
                 return RedirectToAction(nameof(Index));
             }

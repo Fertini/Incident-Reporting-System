@@ -1,6 +1,12 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SecureIncidentReportingSystem.Data;
 using SecureIncidentReportingSystem.Models;
 using SecureIncidentReportingSystem.Services;
 using SecureIncidentReportingSystem.ViewModels;
@@ -95,11 +101,11 @@ namespace SecureIncidentReportingSystem.Controllers
 
                 var roleResult = await _roles.CreateAsync(reporterRole);
                 if (!roleResult.Succeeded)
-                {
+            {
                     foreach (var error in roleResult.Errors)
                         ModelState.AddModelError(string.Empty, error.Description);
-                    return View(model);
-                }
+                return View(model);
+            }
             }
 
             var result = await _users.CreateAsync(user, model.Password);
@@ -164,12 +170,14 @@ namespace SecureIncidentReportingSystem.Controllers
         [HttpGet]
         [AllowAnonymous]
         public IActionResult ResetPassword(string? token, string? email)
-        {
+            {
             if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(email))
                 return RedirectToAction(nameof(ForgotPassword));
 
             return View(new ResetPasswordViewModel { Token = token, Email = email });
         }
+
+        // RESET PASSWORD - SAVE NEW PASSWORD
 
         [HttpPost]
         [AllowAnonymous]
@@ -188,7 +196,7 @@ namespace SecureIncidentReportingSystem.Controllers
                 foreach (var error in result.Errors)
                     ModelState.AddModelError(string.Empty, error.Description);
                 return View(model);
-            }
+        }
 
             await _users.UpdateSecurityStampAsync(user);
             return RedirectToAction(nameof(ResetPasswordConfirmation));

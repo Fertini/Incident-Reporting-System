@@ -1,7 +1,6 @@
 @using SecureIncidentReportingSystem.Models.ViewModels
 @model IncidentsViewModel
 @{
-    Layout = User.IsInRole("Reporter") ? "_ReporterLayout" : "_ManagerLayout";
     ViewData["Title"] = Model.Title;
     ViewData["ShowReporter"] = !User.IsInRole("Reporter");
 }
