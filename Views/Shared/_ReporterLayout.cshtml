@@ -13,7 +13,8 @@
     var act = ViewContext.RouteData.Values["action"]?.ToString();
     string Active(string c, string a) => ctrl == c && act == a ? "active" : "";
     var title = ViewData["Title"]?.ToString() ?? "Security Operations Center";
-    var myOpen = user == null ? 0 : await Db.Incidents.CountAsync(i => i.ReporterId == user.Id
+    // opened incidents
+    var myOpen = user == null ? 0 : await Db.Incidents.CountAsync(i => i.ReporterId == user.Id 
     && i.Status != IncidentStatus.Resolved && i.Status != IncidentStatus.Closed && i.Status != IncidentStatus.Rejected);
 }
 <!DOCTYPE html>
@@ -32,9 +33,11 @@
     <div class="app-main">
         <aside class="sidebar">
             <a class="brand" asp-controller="Reporter" asp-action="Dashboard">
-                <i class="fa-solid fa-shield-halved"></i> Sentinal Ops
+                <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span><span>Sentinal Ops</span>
             </a>
                 <!------------------------------------------Navigation----------------------------------------->
+        <p class="side-label">Operations</p>
+
             <nav class="nav flex-column side-nav">
                 <!--Dashboard-->
                 <a class="nav-link @Active("Reporter", "Dashboard")"
@@ -51,13 +54,12 @@
 
                 <!--Report Incident -->
                 <a class="nav-link" href="#" data-open-report>
-                    <i class="fa-solid fa-plus"></i> Report Incident
-                </a>
+                    <i class="fa-solid fa-plus"></i> Report Incident </a>
 
                 <!--Notifications-->
                 <a class="nav-link @Active("Notifications", "Notifications")"
                    asp-controller="Notifications" asp-action="Notifications">
-                    <i class="fa-solid fa-inbox"></i> Notifications
+                    <i class="fa-solid fa-inbox"></i>Notifications
                     @if (unread > 0) { <span class="badge-dot">@unread</span> }
                 </a>
 
@@ -68,7 +70,7 @@
                         <span><strong>@UserDisplay.Name(user)</strong><small>Reporter</small></span>
                     </div>
                     <form asp-controller="Account" asp-action="Logout" method="post">
-                        <app-button type="submit" variant="plain" class="nav-link nav-logout" icon="fa-right-from-bracket" text="Log out"></app-button>
+                        <app-button type="submit" variant="plain" class="nav-link nav-logout" icon="fa-right-from-bracket" text="Log out">Log Out</app-button>
                     </form>
                 </div>
             </nav>
