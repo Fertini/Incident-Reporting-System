@@ -1,31 +1,85 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SecureIncidentReportingSystem.Models;
 using SecureIncidentReportingSystem.Models.ViewModels;
 
 namespace SecureIncidentReportingSystem.Controllers
 {
-    // TEMPORARY: dummy data with the real shape. Backend replaces _users with a UserManager query.
+    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
-        private static readonly List<AdminUserViewModel> _users = new()
-        {
-            new() { Id = "u1", FirstName = "Neo", LastName = "Mabeba", UserName = "nmabeba",
-                    Email = "neo@example.com", Role = "Manager", IsActive = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-30) },
-            new() { Id = "u2", FirstName = "Dineo", LastName = "Feliti", UserName = "dfeliti",
-                    Email = "dineo@example.com", Role = "SecurityAnalyst", IsActive = true,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-20) },
-            new() { Id = "u3", FirstName = "Test", LastName = "Employee", UserName = "temp",
-                    Email = "emp@example.com", Role = "Employee", IsActive = false,
-                    CreatedAtUtc = DateTime.UtcNow.AddDays(-5) }
-        };
+        private readonly UserManager<ApplicationUser> _users;
 
-        public IActionResult Index() => View(_users);
-
-        public IActionResult Details(string id)
+        public AdminController(UserManager<ApplicationUser> users)
         {
-            var user = _users.FirstOrDefault(u => u.Id == id);
+            _users = users;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var users = await _users.Users.OrderBy(u => u.Email).ToListAsync();
+            var models = new List<RoleAssignmentViewModel>();
+
+            foreach (var user in users)
+            {
+                var roles = await _users.GetRolesAsync(user);
+                models.Add(new RoleAssignmentViewModel
+                {
+                    UserId = user.Id,
+                    Name = $"{user.FirstName} {user.LastName}".Trim(),
+                    Email = user.Email ?? string.Empty,
+                    Role = roles.FirstOrDefault() ?? "Reporter",
+                    Roles = roles.ToList(),
+                    IsActive = user.IsActive
+                });
+            }
+
+            ViewBag.AvailableRoles = new[] { "Admin", "Manager", "Analyst", "Reporter" };
+            return View(models);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AssignRole(string userId, string role)
+        {
+            var allowedRoles = new[] { "Admin", "Manager", "Analyst", "Reporter" };
+            if (!allowedRoles.Contains(role))
+                return BadRequest("Invalid role.");
+
+            var user = await _users.FindByIdAsync(userId);
             if (user == null) return NotFound();
-            return View(user);
+
+            var currentRoles = await _users.GetRolesAsync(user);
+            if (currentRoles.Count > 0)
+                await _users.RemoveFromRolesAsync(user, currentRoles);
+
+            var result = await _users.AddToRoleAsync(user, role);
+            if (!result.Succeeded)
+            {
+                TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
+                return RedirectToAction(nameof(Index));
+            }
+
+            TempData["SuccessMessage"] = "User role updated.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetActive(string userId, bool isActive)
+        {
+            var user = await _users.FindByIdAsync(userId);
+            if (user == null) return NotFound();
+
+            user.IsActive = isActive;
+            await _users.UpdateAsync(user);
+            await _users.UpdateSecurityStampAsync(user);
+
+            TempData["SuccessMessage"] = isActive ? "User account enabled." : "User account disabled.";
+            return RedirectToAction(nameof(Index));
         }
     }
 }
