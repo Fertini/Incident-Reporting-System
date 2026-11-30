@@ -1,18 +1,15 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SecureIncidentReportingSystem.Models;
-using SecureIncidentReportingSystem.Models.Enums;
 
 namespace SecureIncidentReportingSystem.Data
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    public class ApplicationDbContext : DbContext
     {
-        public ApplicationDbContext(
-            DbContextOptions<ApplicationDbContext> options)
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
         }
-
         // ==========================================
         // INCIDENT MANAGEMENT
         // ==========================================
@@ -57,27 +54,40 @@ namespace SecureIncidentReportingSystem.Data
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
-            base.OnModelCreating(builder);
+            base.OnModelCreating(modelBuilder);
 
-            // ==========================================
-            // INCIDENT CONFIGURATION
-            // ==========================================
+            // Incident relationships
+            modelBuilder.Entity<Incident>()
+                .HasOne(i => i.Category)
+                .WithMany()
+                .HasForeignKey(i => i.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Entity<Incident>(entity =>
-            {
-                entity.HasIndex(i => i.ReferenceNumber)
-                    .IsUnique();
+            modelBuilder.Entity<Incident>()
+                .HasOne(i => i.ReportedByEmployee)
+                .WithMany()
+                .HasForeignKey(i => i.ReportedByEmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-                entity.Property(i => i.ReferenceNumber)
-                    .HasMaxLength(30)
-                    .IsRequired();
+            // Assignment relationships
+            modelBuilder.Entity<IncidentAssignment>()
+                .HasOne(a => a.AssignedEmployee)
+                .WithMany()
+                .HasForeignKey(a => a.AssignedToEmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-                entity.Property(i => i.Title)
-                    .HasMaxLength(200)
-                    .IsRequired();
+            modelBuilder.Entity<IncidentAssignment>()
+                .HasOne(a => a.AssigningEmployee)
+                .WithMany()
+                .HasForeignKey(a => a.AssignedByEmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-                entity.Property(i => i.Description)
-                    .IsRequired();
+            // Evidence relationships
+            modelBuilder.Entity<Evidence>()
+                .HasOne(e => e.UploadedByEmployee)
+                .WithMany()
+                .HasForeignKey(e => e.UploadedByEmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
 
                 entity.Property(i => i.Severity)
                     .HasConversion<string>();

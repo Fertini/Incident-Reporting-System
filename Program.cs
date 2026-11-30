@@ -1,8 +1,10 @@
 
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SecureIncidentReportingSystem.Data;
 using SecureIncidentReportingSystem.Models;
+using SecureIncidentReportingSystem.Services;
 
 namespace SecureIncidentReportingSystem
 {
@@ -17,8 +19,9 @@ namespace SecureIncidentReportingSystem
                 ?? throw new InvalidOperationException(
                     "DefaultConnection is missing.");
 
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(connectionString));
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
@@ -28,15 +31,18 @@ namespace SecureIncidentReportingSystem
                 options.Password.RequireLowercase = true;
                 options.Password.RequireNonAlphanumeric = true;
 
-                options.User.RequireUniqueEmail = true;
+// Password reset service
+builder.Services.AddScoped<PasswordResetService>();
 
-                options.Lockout.MaxFailedAccessAttempts = 5;
-                options.Lockout.DefaultLockoutTimeSpan =
-                    TimeSpan.FromMinutes(15);
-                options.Lockout.AllowedForNewUsers = true;
-            })
-            .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders();
+// Cookie authentication
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+        options.SlidingExpiration = true;
+    });
 
             builder.Services.ConfigureApplicationCookie(options =>
             {
@@ -52,7 +58,7 @@ namespace SecureIncidentReportingSystem
 
             builder.Services.AddControllersWithViews();
 
-            var app = builder.Build();
+var app = builder.Build();
 
             // Seed roles and the initial administrator
             using (var scope = app.Services.CreateScope())
@@ -179,8 +185,7 @@ namespace SecureIncidentReportingSystem
             }
 
             app.UseHttpsRedirection();
-            app.UseStaticFiles();
-            app.UseRouting();
+            app.UseRouting(); 
 
             app.UseAuthentication();
             app.UseAuthorization();
