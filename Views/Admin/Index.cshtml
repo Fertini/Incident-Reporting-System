@@ -1,31 +1,17 @@
-@model List<SecureIncidentReportingSystem.Models.ViewModels.AdminUserViewModel>
-
-@{
-    ViewData["Title"] = "User Management";
-}
-
-<h2>User Management</h2>
-
-<table class="table table-striped table-hover">
-    <thead>
-        <tr>
-            <th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th></th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var u in Model)
-    {
-        <tr>
-            <td>@u.FullName</td>
-            <td>@u.UserName</td>
-            <td>@u.Email</td>
-            <td>@u.Role</td>
-            <td>
-                @if (u.IsActive) { <span class="badge bg-success">Active</span> }
-                else { <span class="badge bg-secondary">Deactivated</span> }
-            </td>
-            <td><a asp-action="Details" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary">View</a></td>
-        </tr>
-    }
-    </tbody>
-</table>
+@model List<SecureIncidentReportingSystem.Models.ViewModels.RoleAssignmentViewModel>
+@{ ViewData["Title"] = "User and role management"; var roles = (string[])ViewBag.AvailableRoles; }
+<h1>User and role management</h1>
+<table class="table align-middle"><thead><tr><th>Name</th><th>Email</th><th>Assigned role</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+@foreach (var user in Model) {
+<tr>
+<td>@user.Name</td><td>@user.Email</td>
+<td><form asp-action="AssignRole" method="post" class="d-flex gap-2">
+@Html.AntiForgeryToken()<input type="hidden" name="userId" value="@user.UserId" />
+<select name="role" class="form-select form-select-sm" style="max-width:150px">@foreach (var role in roles) { <option value="@role" selected="@(role == user.Role)">@role</option> }</select>
+<button class="btn btn-sm btn-primary" type="submit">Update</button></form></td>
+<td><span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">@(user.IsActive ? "Active" : "Disabled")</span></td>
+<td><form asp-action="SetActive" method="post">
+@Html.AntiForgeryToken()<input type="hidden" name="userId" value="@user.UserId" /><input type="hidden" name="isActive" value="@(!user.IsActive)" />
+<button class="btn btn-sm @(user.IsActive ? "btn-danger" : "btn-success")" type="submit">@(user.IsActive ? "Disable" : "Enable")</button></form></td>
+</tr> }
+</tbody></table>
