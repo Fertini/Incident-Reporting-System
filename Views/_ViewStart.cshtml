@@ -1,5 +1,4 @@
-﻿        public DbSet<ApplicationUser> ApplicationUsers { get; set; }
-@{
+﻿@{
     if (User.IsInRole("Admin"))
     {
         Layout = "_AdminLayout";
