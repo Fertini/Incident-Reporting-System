@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SecureIncidentReportingSystem.Models;
 using SecureIncidentReportingSystem.Services;
-using SecureIncidentReportingSystem.ViewModels;
+using SecureIncidentReportingSystem.Models.ViewModels;
 
 namespace SecureIncidentReportingSystem.Controllers
 {
