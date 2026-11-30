@@ -105,7 +105,7 @@ namespace SecureIncidentReportingSystem.Controllers
 
         // ============ Admin and Manager =========== //
         // INDEX
-        [HttpGet, Authorize(Roles = "Admin, Manager")]
+        [HttpGet, Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Index()
             => await ListView(IncidentsWithDetails(), "All incidents", "Every incident reported across the company");
 
@@ -295,7 +295,7 @@ namespace SecureIncidentReportingSystem.Controllers
         }
 
 
-        // ============ Analyst =========== //
+        // ============ Security Analyst =========== //
 
         // VIEW CURRENT ASSIGNED INCIDENTS
         [Authorize(Roles = "Analyst")]
@@ -401,7 +401,7 @@ namespace SecureIncidentReportingSystem.Controllers
         }
 
          // UPLOAD INCIDENT EVIDENCE
-        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Reporter, Analyst")]
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Reporter,Analyst")]
         [RequestSizeLimit(11_000_000)]
         public async Task<IActionResult> UploadEvidence(int id, IFormFile? file)
         {

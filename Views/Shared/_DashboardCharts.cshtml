@@ -1,0 +1,33 @@
+@using SecureIncidentReportingSystem.Models.ViewModels
+@model DashboardViewModelBase
+<div class="chart-grid">
+    <div class="panel">
+        <div class="panel-heading"><div><h2>Incidents by category</h2><p>Distribution of reported incidents</p></div></div>
+        <div class="panel-body">
+            @if (Model.Total == 0)
+            {
+                <div class="empty">No incidents to chart yet.</div>
+            }
+            else
+            {
+                @*pie chart grouping incidents by incident category*@
+                <div class="chart-box"><canvas id="categoryChart" role="img" aria-label="Incidents by category"></canvas></div>
+            }
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading"><div><h2>Incidents by severity</h2><p>Number of incidents at each severity level</p></div></div>
+        <div class="panel-body">
+            @if (Model.Total == 0)
+            {
+                <div class="empty">No incidents to chart yet.</div>
+            }
+            else
+            {
+                @*bar graph grouping incidents by incident severity*@
+                <div class="chart-box"><canvas id="severityChart" role="img" aria-label="Incidents by severity"></canvas></div>
+            }
+        </div>
+    </div>
+</div>
