@@ -1,4 +1,4 @@
-namespace SecureIncidentReportingSystem.Models
+namespace SecureIncidentReportingSystem.Models.ViewModels
 {
     public class AdminUserViewModel
     {

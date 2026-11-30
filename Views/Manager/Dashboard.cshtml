@@ -1,7 +1,6 @@
-﻿@using SecureIncidentReportingSystem.Models.ViewModels
+@using SecureIncidentReportingSystem.Models.ViewModels
 @model ManagerViewModel
 @{
-    Layout = "_ManagerLayout";
     ViewData["Title"] = "Dashboard";
     ViewData["ShowReporter"] = true;
 }
@@ -20,6 +19,9 @@
     <div class="stat-card green"><div class="stat-top">Pending review</div><strong>@Model.PendingReview</strong><p>Newly submitted</p></div>
 </div>
 
+@*Dashboard partial that displays incident charts, showing stats per category*@
+@await Html.PartialAsync("_DashboardCharts", Model)
+
 <div class="panel">
     <div class="panel-heading">
         <div><h2>Unassigned queue</h2><p>Incidents waiting for an analyst</p></div>
@@ -27,3 +29,8 @@
     </div>
     @await Html.PartialAsync("_IncidentTable", Model.Recent)
 </div>
+
+@*Scripts for displaying chart data*@
+@section Scripts {
+    @await Html.PartialAsync("_DashboardChartScripts", Model)
+}

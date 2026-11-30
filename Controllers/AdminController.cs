@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using SecureIncidentReportingSystem.Models;
+using SecureIncidentReportingSystem.Models.ViewModels;
 
 namespace SecureIncidentReportingSystem.Controllers
 {

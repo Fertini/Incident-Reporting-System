@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SecureIncidentReportingSystem.Data;
@@ -60,7 +59,7 @@ namespace SecureIncidentReportingSystem
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Manager}/{action=Dashboard}/{id?}");
+                pattern: "{controller=Account}/{action=Login}/{id?}");
 
             app.Run();
         }
