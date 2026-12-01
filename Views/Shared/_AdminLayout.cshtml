@@ -22,11 +22,14 @@
 
 <body>
     <div class="app-main">
+        <!-------------------------------------------------Side bar---------------------------------------------->
         <aside class="sidebar">
             <a class="brand" asp-controller="Admin" asp-action="Index">
-                <i class="fa-solid fa-shield-halved"></i> Sentinal Ops
+                <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span><span>Sentinal Ops</span>
             </a>
-            <nav class="nav flex-column side-nav">
+                <!------------------------------------------Navigation----------------------------------------->
+            <p class="side-label">Operations</p>
+            <nav class="side-nav">
                 <!--Users-->
                 <a class="nav-link @Active("Admin")" asp-controller="Admin" asp-action="Index">
                     <i class="fa-solid fa-users"></i> Users
@@ -35,6 +38,11 @@
                 <!--Audit logs-->
                 <a class="nav-link @Active("AuditLogs")" asp-controller="AuditLogs" asp-action="Index">
                     <i class="fa-solid fa-clipboard-list"></i> Audit Logs
+                </a>
+
+                <!--Settings-->
+                <a class="nav-link @Active("Settings")" asp-controller="AuditLogs" asp-action="Settings">
+                    <i class="fa-solid fa-gear"></i> Settings
                 </a>
 
                 <!--Logout button-->
@@ -51,9 +59,6 @@
         </aside>
 
         <div class="main-content">
-            <header class="topbar">
-                <div class="mobile-brand"><span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span>Sentinal Ops</div>
-            </header>
 
             <section class="content">
                 @if (TempData["SuccessMessage"] is string ok) { <div class="flash flash-ok">@ok</div> }

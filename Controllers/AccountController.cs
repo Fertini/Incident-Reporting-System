@@ -204,10 +204,12 @@ namespace SecureIncidentReportingSystem.Controllers
 
         private IActionResult RedirectToDashboard()
         {
-            if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            if (User.IsInRole("Manager"))
                 return RedirectToAction("Dashboard", "Manager");
+            if (User.IsInRole("Admin"))
+                return RedirectToAction("Index", "Admin");
             if (User.IsInRole("Analyst"))
-                return RedirectToAction("Search", "Incidents");
+                return RedirectToAction("Dashboard", "Analyst");
             return RedirectToAction("Dashboard", "Reporter");
         }
     }

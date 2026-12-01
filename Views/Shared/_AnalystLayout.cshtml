@@ -31,12 +31,14 @@
 
 <body>
     <div class="app-main">
+        <!-------------------------------------------------Side bar---------------------------------------------->
         <aside class="sidebar">
             <a class="brand" asp-controller="Analyst" asp-action="Dashboard">
-                <i class="fa-solid fa-shield-halved"></i> Sentinal Ops
+                <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span><span>Sentinal Ops</span>
             </a>
             <!------------------------------------------Navigation----------------------------------------->
-            <nav class="nav flex-column side-nav">
+            <p class="side-label">Operations</p>
+            <nav class="side-nav">
                 <!--Dashboard-->
                 <a class="nav-link @Active("Analyst", "Dashboard")"
                    asp-controller="Analyst" asp-action="Dashboard">

@@ -1,7 +1,20 @@
 @model List<SecureIncidentReportingSystem.Models.ViewModels.RoleAssignmentViewModel>
-@{ ViewData["Title"] = "User and role management"; var roles = (string[])ViewBag.AvailableRoles; }
-<h1>User and role management</h1>
-<table class="table align-middle"><thead><tr><th>Name</th><th>Email</th><th>Assigned role</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+@{ 
+	ViewData["Title"] = "User and role management"; 
+	var roles = (string[])ViewBag.AvailableRoles; 
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Security Operations Center</p>
+        <h1>User and role management</h1>
+    </div>
+</div>
+
+<table class="case-table">
+    <thead>
+        <tr><th>Name</th><th>Email</th><th>Assigned role</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+<tbody>
 @foreach (var user in Model) {
 <tr>
 <td>@user.Name</td><td>@user.Email</td>
