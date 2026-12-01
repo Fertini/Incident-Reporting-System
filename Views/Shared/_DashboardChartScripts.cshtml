@@ -2,7 +2,7 @@
 @using SecureIncidentReportingSystem.Models.ViewModels
 @model DashboardViewModelBase
 @{
-    var web = new JsonSerializerOptions(JsonSerializerDefaults.Web); 
+    var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);   // camelCase; the default encoder also escapes < > & so the JSON is safe in a script tag
     var categoryJson = JsonSerializer.Serialize(Model.ByCategory, web);
     var severityJson = JsonSerializer.Serialize(Model.BySeverity, web);
 }
@@ -17,6 +17,10 @@
             Chart.defaults.font.family = '"DM Sans", sans-serif';
             Chart.defaults.color = '#6e788b';
 
+            // accept camelCase or PascalCase and force numbers, so a naming mismatch can never produce blank charts
+            const labelOf = r => r.label ?? r.Label ?? 'Unknown';
+            const countOf = r => Number(r.count ?? r.Count ?? 0);
+
             const categoryColors = ['#166f65', '#3f83c6', '#f09d46', '#8b6fd0', '#e6535c', '#53d2aa', '#8d97a8'];
             const severityColors = { Low: '#2eaa7b', Medium: '#e5c13a', High: '#f09d46', Critical: '#e6535c' };
 
@@ -25,10 +29,10 @@
                 new Chart(categoryCanvas, {
                     type: 'doughnut',
                     data: {
-                        labels: categoryRows.map(r => r.label),
+                        labels: categoryRows.map(labelOf),
                         datasets: [{
                             label: 'Incidents',
-                            data: categoryRows.map(r => r.count),
+                            data: categoryRows.map(countOf),
                             backgroundColor: categoryRows.map((_, i) => categoryColors[i % categoryColors.length]),
                             borderWidth: 2,
                             borderColor: '#ffffff'
@@ -47,11 +51,11 @@
                 new Chart(severityCanvas, {
                     type: 'bar',
                     data: {
-                        labels: severityRows.map(r => r.label),
+                        labels: severityRows.map(labelOf),
                         datasets: [{
                             label: 'Number of incidents',
-                            data: severityRows.map(r => r.count),
-                            backgroundColor: severityRows.map(r => severityColors[r.label] || '#8d97a8'),
+                            data: severityRows.map(countOf),
+                            backgroundColor: severityRows.map(r => severityColors[labelOf(r)] || '#8d97a8'),
                             borderRadius: 7,
                             borderWidth: 0
                         }]
