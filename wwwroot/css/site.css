@@ -116,6 +116,7 @@ h1, h2, h3, p {
 .side-nav {
     display: flex;
     flex-direction: column;
+    height:100dvh;
     gap: 4px;
 }
 
