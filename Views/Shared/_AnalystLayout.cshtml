@@ -63,7 +63,7 @@
                         <div class="avatar">@UserDisplay.Initials(user)</div>
                         <span><strong>@UserDisplay.Name(user)</strong><small>Analyst</small></span>
                     </div>
-                    <form asp-controller="Account" asp-action="Logout" method="post">
+                   <form id="automaticLogoutForm" asp-controller="Account" asp-action="Logout" method="post">
                         <app-button type="submit" variant="plain" class="nav-link nav-logout" icon="fa-right-from-bracket" text="Log out"></app-button>
                     </form>
                 </div>
@@ -83,13 +83,34 @@
                     <app-input type="search" name="query" placeholder="Search cases, alerts, or indicators..." bare="true" />
                 </form>
 
-                <!--notifications-->
-                <div class="header-actions">
-                    <a class="icon-button" asp-controller="Notifications" asp-action="Notifications" aria-label="Notifications">
-                        <i class="fa-solid fa-bell"></i>@if (unread > 0) { <i class="dot"></i> }
-                    </a>
-                </div>
-            </header>
+                <!--notifications and user status-->
+<div class="header-actions">
+    <a class="icon-button" asp-controller="Notifications" asp-action="Notifications" aria-label="Notifications">
+        <i class="fa-solid fa-bell"></i>@if (unread > 0) { <i class="dot"></i> }
+    </a>
+
+    <div class="user-status-container">
+        <button type="button" class="system-badge"
+                id="userStatusButton"
+                aria-expanded="false"
+                aria-controls="userStatusMenu">
+            <span class="status-dot" id="userStatusDot"></span>
+            <span id="userStatusText">USER ONLINE</span>
+            <span>⌄</span>
+        </button>
+
+        <div class="user-status-menu" id="userStatusMenu" hidden>
+            <button type="button" id="setOnline">
+                <span class="status-dot online-dot"></span>
+                Online
+            </button>
+            <button type="button" id="setOffline">
+                <span class="status-dot offline-dot"></span>
+                Offline
+            </button>
+        </div>
+    </div>
+</div>            </header>
 
             <section class="content">
                 @if (TempData["SuccessMessage"] is string ok) { <div class="flash flash-ok">@ok</div> }

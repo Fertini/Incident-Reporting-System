@@ -71,3 +71,94 @@ if (backdrop && form) {
         }
     });
 }
+
+// User Online / Offline Status and Automatic Logout
+document.addEventListener("DOMContentLoaded", function () {
+    const statusButton = document.getElementById("userStatusButton");
+    const statusMenu = document.getElementById("userStatusMenu");
+    const statusDot = document.getElementById("userStatusDot");
+    const statusText = document.getElementById("userStatusText");
+    const onlineButton = document.getElementById("setOnline");
+    const offlineButton = document.getElementById("setOffline");
+    const logoutForm = document.getElementById("automaticLogoutForm");
+
+    if (!statusButton || !statusMenu || !logoutForm) return;
+
+    const inactivityLimit = 10 * 60 * 1000;
+    let lastActivity = Date.now();
+    let isOffline = false;
+    let logoutStarted = false;
+
+    function updateStatus(offline) {
+        isOffline = offline;
+
+        statusText.textContent = offline ? "USER OFFLINE" : "USER ONLINE";
+        statusButton.classList.toggle("user-offline", offline);
+        statusDot.classList.toggle("offline-dot", offline);
+        statusDot.classList.toggle("online-dot", !offline);
+    }
+
+    function closeStatusMenu() {
+        statusMenu.hidden = true;
+        statusButton.setAttribute("aria-expanded", "false");
+    }
+
+    function logoutUser() {
+        if (logoutStarted) return;
+
+        logoutStarted = true;
+        updateStatus(true);
+        closeStatusMenu();
+        logoutForm.requestSubmit();
+    }
+
+    statusButton.addEventListener("click", function () {
+        const opening = statusMenu.hidden;
+        statusMenu.hidden = !opening;
+        statusButton.setAttribute("aria-expanded", String(opening));
+    });
+
+    onlineButton?.addEventListener("click", function () {
+        if (logoutStarted) return;
+
+        lastActivity = Date.now();
+        updateStatus(false);
+        closeStatusMenu();
+    });
+
+    offlineButton?.addEventListener("click", logoutUser);
+
+    document.addEventListener("click", function (event) {
+        if (!statusButton.contains(event.target) &&
+            !statusMenu.contains(event.target)) {
+            closeStatusMenu();
+        }
+    });
+
+    const activityEvents = [
+        "mousemove",
+        "mousedown",
+        "keydown",
+        "scroll",
+        "touchstart",
+        "click"
+    ];
+
+    activityEvents.forEach(function (eventName) {
+        document.addEventListener(eventName, function () {
+            if (logoutStarted) return;
+
+            lastActivity = Date.now();
+        }, { passive: true });
+    });
+
+    setInterval(function () {
+        if (!logoutStarted &&
+            Date.now() - lastActivity >= inactivityLimit) {
+            logoutUser();
+        }
+    }, 5000);
+
+    updateStatus(false);
+});
+

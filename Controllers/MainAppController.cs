@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SecureIncidentReportingSystem.Data;
 using SecureIncidentReportingSystem.Models;
 using SecureIncidentReportingSystem.Models.Enums;
+using SecureIncidentReportingSystem.Models.ViewModels;
 using System.Security.Claims;
 
 namespace SecureIncidentReportingSystem.Controllers
@@ -13,12 +15,12 @@ namespace SecureIncidentReportingSystem.Controllers
 
         protected MainAppController(ApplicationDbContext context) => _context = context;
 
-        protected string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!; // current user logged in
+        protected string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        protected static readonly IncidentStatus[] ClosedStatuses = // statuses where incidents no longer require action
+        protected static readonly IncidentStatus[] ClosedStatuses =
             { IncidentStatus.Resolved, IncidentStatus.Closed, IncidentStatus.Rejected };
 
-        protected void Log(string userId, string action, string? entityName = null, string? entityId = null, string? details = null) // method to log activities
+        protected void Log(string userId, string action, string? entityName = null, string? entityId = null, string? details = null)
         {
             _context.AuditLogs.Add(new AuditLog
             {
@@ -32,7 +34,7 @@ namespace SecureIncidentReportingSystem.Controllers
             });
         }
 
-        protected void Notify(string userId, string title, string message, NotificationType type, string? relatedEntityType = null, int? incidentId = null) // method to create notifications
+        protected void Notify(string userId, string title, string message, NotificationType type, string? relatedEntityType = null, int? incidentId = null)
         {
             _context.Notifications.Add(new Notification
             {
@@ -47,13 +49,13 @@ namespace SecureIncidentReportingSystem.Controllers
             });
         }
 
-        // Incidents details that the table row needs to populate with.
+        // Incident details used to populate table rows.
         protected IQueryable<Incident> IncidentsWithDetails() => _context.Incidents.AsNoTracking()
             .Include(i => i.Category)
             .Include(i => i.Reporter)
-            .Include(i =>i.Assignments).ThenInclude(a => a.Analyst);
+            .Include(i => i.Assignments).ThenInclude(a => a.Analyst);
 
-        // Open incidents that are currently unassigned
+        // Open incidents that are currently unassigned.
         protected static IQueryable<Incident> OnlyUnassigned(IQueryable<Incident> q) =>
             q.Where(i => !i.Assignments
                 .Any(a => a.UnassignedAtUtc == null) && !ClosedStatuses
@@ -61,12 +63,38 @@ namespace SecureIncidentReportingSystem.Controllers
 
         protected static async Task<Dictionary<string, int>> StatusCountsAsync(IQueryable<Incident> query)
         {
-            var rows = await query.GroupBy(i => i.Status) // counting  incidents by their current status
-                                    .Select(g => new { g.Key, Count = g.Count() })
-                                    .ToListAsync();
+            var rows = await query.GroupBy(i => i.Status)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .ToListAsync();
 
-            return rows.ToDictionary(r => r.Key.ToString(), r => r.Count, StringComparer.OrdinalIgnoreCase); 
+            return rows.ToDictionary(
+                r => r.Key.ToString(),
+                r => r.Count,
+                StringComparer.OrdinalIgnoreCase);
+        }
+
+        // Count incidents by category for the dashboard chart.
+        protected static async Task<List<ChartPoint>> CategoryCountsAsync(IQueryable<Incident> query)
+        {
+            var rows = await query
+                .GroupBy(i => i.Category.Name)
+                .Select(g => new { Label = g.Key, Count = g.Count() })
+                .OrderBy(r => r.Label)
+                .ToListAsync();
+
+            return rows.Select(r => new ChartPoint(r.Label, r.Count)).ToList();
+        }
+
+        // Count incidents by severity for the dashboard chart.
+        protected static async Task<List<ChartPoint>> SeverityCountsAsync(IQueryable<Incident> query)
+        {
+            var rows = await query
+                .GroupBy(i => i.Severity)
+                .Select(g => new { Severity = g.Key, Count = g.Count() })
+                .OrderBy(r => r.Severity)
+                .ToListAsync();
+
+            return rows.Select(r => new ChartPoint(r.Severity.ToString(), r.Count)).ToList();
         }
     }
 }
-

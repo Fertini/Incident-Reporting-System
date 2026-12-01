@@ -1,48 +1,127 @@
-﻿@using Microsoft.AspNetCore.Mvc.Rendering
+﻿
 @using Microsoft.EntityFrameworkCore
+@using SecureIncidentReportingSystem.Models
 @using SecureIncidentReportingSystem.Models.ViewModels
-@model ReportIncidentViewModel
 @inject SecureIncidentReportingSystem.Data.ApplicationDbContext Db
+
+@model ReportIncidentViewModel
+
 @{
-    // loading categories and severity levels 
-    var categories = await Db.IncidentCategories.AsNoTracking()
-        .Where(c => c.IsActive).OrderBy(c => c.Name)
-        .Select(c => new SelectListItem(c.Name, c.Id.ToString())).ToListAsync();
-    var severities = new[] { "Low", "Medium", "High", "Critical" }.Select(s => new SelectListItem(s, s)).ToList();
-    var error = TempData["ReportError"] as string;   // only set when JS is off and the plain POST failed
+    var categories = await Db.IncidentCategories
+        .AsNoTracking()
+        .Where(c => c.IsActive)
+        .OrderBy(c => c.Name)
+        .ToListAsync();
 }
-<div class="app-modal-backdrop" data-report-modal @(error == null ? "hidden" : "") role="dialog" aria-modal="true" aria-labelledby="reportTitle">
-    <div class="app-modal">
+
+<div class="app-modal-backdrop"
+     data-report-modal
+     hidden>
+
+    <div class="app-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="reportModalTitle">
+
         <div class="modal-title">
             <div>
-                <span>NEW INCIDENT</span>
-                <h2 id="reportTitle">Report a security incident</h2>
-                <p>Provide the initial details and attach evidence to support your report.</p>
+                <span>SECURITY OPERATIONS CENTER</span>
+                <h2 id="reportModalTitle">Report an Incident</h2>
+                <p>Provide the details of the security incident and attach supporting evidence.</p>
             </div>
-            <button type="button" data-close-report aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+
+            <button type="button"
+                    data-close-report
+                    aria-label="Close report form">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
         </div>
 
-        <report-incident-form action="@Url.Action("Create", "Incidents")">
-            <app-input name="IncidentTitle" label="Incident title" placeholder="Briefly describe what happened" max-length="200" required="true"></app-input>
+        <form asp-controller="Incidents"
+              asp-action="Create"
+              method="post"
+              enctype="multipart/form-data">
 
-            <div class="form-row">
-                <!-- Disabled on purpose: only a manager can set severity. The server ignores it either way. -->
-                <app-select name="IncidentSeverity" label="Severity" options="@severities" value="Medium" disabled="true" hint="A manager sets this after review"></app-select>
-                <app-select name="CategoryId" label="Category" options="@categories" placeholder="Select a category" required="true"></app-select>
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="IncidentTitle" class="form-label"></label>
+                <input asp-for="IncidentTitle"
+                       class="form-control"
+                       placeholder="Enter incident title"
+                       maxlength="200" />
+                <span asp-validation-for="IncidentTitle"
+                      class="text-danger small"></span>
             </div>
 
-            <app-textarea name="IncidentDescription" label="Description" placeholder="Include affected systems, observed behavior, and when it started…" rows="4" max-length="4000" required="true"></app-textarea>
+            <div class="mb-3">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">Select incident category</option>
+                    @foreach (var category in categories)
+                    {
+                        <option value="@category.Id">@category.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId"
+                      class="text-danger small"></span>
+            </div>
 
-            <app-input name="AffectedSystem" label="Affected System" placeholder="[Optional] Briefly state which system was affected" max-length="200"></app-input>
+            <div class="mb-3">
+                <label asp-for="IncidentDescription" class="form-label"></label>
+                <textarea asp-for="IncidentDescription"
+                          class="form-control"
+                          rows="4"
+                          maxlength="4000"
+                          placeholder="Describe what happened..."></textarea>
+                <span asp-validation-for="IncidentDescription"
+                      class="text-danger small"></span>
+            </div>
 
-            <app-input type="file" name="IncidentEvidence" label="Evidence" hint="Import evidence supporting this incident report (JPG, PNG or PDF, max 10 MB)" required="true"></app-input>
+            <div class="mb-3">
+                <label asp-for="AffectedSystem" class="form-label"></label>
+                <input asp-for="AffectedSystem"
+                       class="form-control"
+                       placeholder="Enter the affected system" />
+                <span asp-validation-for="AffectedSystem"
+                      class="text-danger small"></span>
+            </div>
 
-            <div class="form-error">@error</div>
+            <div class="mb-3">
+                <label asp-for="IncidentEvidence" class="form-label"></label>
+                <input asp-for="IncidentEvidence"
+                       type="file"
+                       class="form-control"
+                       accept=".jpg,.jpeg,.png,.pdf" />
+                <div class="form-text">Accepted formats: JPG, JPEG, PNG and PDF. Maximum size: 10 MB.</div>
+                <span asp-validation-for="IncidentEvidence"
+                      class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="EvidenceDescription" class="form-label"></label>
+                <textarea asp-for="EvidenceDescription"
+                          class="form-control"
+                          rows="2"
+                          maxlength="500"
+                          placeholder="Optional description of the attached evidence"></textarea>
+                <span asp-validation-for="EvidenceDescription"
+                      class="text-danger small"></span>
+            </div>
+
+            <div class="form-error" role="alert" aria-live="polite"></div>
 
             <div class="modal-actions">
-                <app-button variant="secondary" text="Cancel" data-close-report="true"></app-button>
-                <app-button type="submit" variant="primary"><span data-submit-label>Create incident</span></app-button>
+                <button type="button"
+                        class="app-btn app-btn-secondary"
+                        data-close-report>
+                    Cancel
+                </button>
+
+                <button type="submit" class="app-btn app-btn-primary">
+                    <span data-submit-label>Create incident</span>
+                </button>
             </div>
-        </report-incident-form>
+        </form>
     </div>
 </div>

@@ -1,18 +1,22 @@
-﻿        public DbSet<ApplicationUser> ApplicationUsers { get; set; }
+﻿
 @{
     if (User.IsInRole("Admin"))
     {
         Layout = "_AdminLayout";
-    } else if (User.IsInRole("Manager"))
+    }
+    else if (User.IsInRole("Manager"))
     {
         Layout = "_ManagerLayout";
-    } else if (User.IsInRole("Analyst"))
+    }
+    else if (User.IsInRole("Analyst"))
     {
         Layout = "_AnalystLayout";
-    } else if (User.IsInRole("Reporter"))
+    }
+    else if (User.IsInRole("Reporter"))
     {
         Layout = "_ReporterLayout";
-    } else 
+    }
+    else
     {
         Layout = "_Layout";
     }

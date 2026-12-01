@@ -1,4 +1,5 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿
+@using Microsoft.AspNetCore.Identity
 @using Microsoft.EntityFrameworkCore
 @using SecureIncidentReportingSystem.Models
 @using SecureIncidentReportingSystem.Models.Enums
@@ -14,11 +15,10 @@
     string Active(string c, string a) => ctrl == c && act == a ? "active" : "";
     var title = ViewData["Title"]?.ToString() ?? "Security Operations Center";
     var myOpen = user == null ? 0 : await Db.Incidents.CountAsync(i => i.ReporterId == user.Id
-    && i.Status != IncidentStatus.Resolved && i.Status != IncidentStatus.Closed && i.Status != IncidentStatus.Rejected);
+        && i.Status != IncidentStatus.Resolved && i.Status != IncidentStatus.Closed && i.Status != IncidentStatus.Rejected);
 }
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,72 +30,103 @@
 
 <body>
     <div class="app-main">
+
+        <!-- Sidebar -->
         <aside class="sidebar">
             <a class="brand" asp-controller="Reporter" asp-action="Dashboard">
                 <i class="fa-solid fa-shield-halved"></i> Sentinal Ops
             </a>
-                <!------------------------------------------Navigation----------------------------------------->
+
+            <!-- Navigation -->
             <nav class="nav flex-column side-nav">
-                <!--Dashboard-->
+
+                <!-- Dashboard -->
                 <a class="nav-link @Active("Reporter", "Dashboard")"
                    asp-controller="Reporter" asp-action="Dashboard">
                     <i class="fa-solid fa-table-cells-large"></i> Dashboard
                 </a>
 
-                <!--My Incidents-->
+                <!-- My Incidents -->
                 <a class="nav-link @Active("Incidents", "MyIncidents")"
                    asp-controller="Incidents" asp-action="MyIncidents">
                     <i class="fa-solid fa-clipboard-list"></i> My Incidents
                     @if (myOpen > 0) { <span class="badge-dot">@myOpen</span> }
                 </a>
 
-                <!--Report Incident -->
+                <!-- Report Incident -->
                 <a class="nav-link" href="#" data-open-report>
                     <i class="fa-solid fa-plus"></i> Report Incident
                 </a>
 
-                <!--Notifications-->
+                <!-- Notifications -->
                 <a class="nav-link @Active("Notifications", "Notifications")"
                    asp-controller="Notifications" asp-action="Notifications">
                     <i class="fa-solid fa-inbox"></i> Notifications
                     @if (unread > 0) { <span class="badge-dot">@unread</span> }
                 </a>
-
-                <!--Logout button-->
-                <div class="sidebar-bottom">
-                    <div class="user-card">
-                        <div class="avatar">@UserDisplay.Initials(user)</div>
-                        <span><strong>@UserDisplay.Name(user)</strong><small>Reporter</small></span>
-                    </div>
-                    <form asp-controller="Account" asp-action="Logout" method="post">
-                        <app-button type="submit" variant="plain" class="nav-link nav-logout" icon="fa-right-from-bracket" text="Log out"></app-button>
-                    </form>
-                </div>
             </nav>
+
+            <!-- User and Logout -->
+            <div class="sidebar-bottom">
+                <div class="user-card">
+                    <div class="avatar">@UserDisplay.Initials(user)</div>
+                    <span><strong>@UserDisplay.Name(user)</strong><small>Reporter</small></span>
+                </div>
+
+                <form id="automaticLogoutForm" asp-controller="Account" asp-action="Logout" method="post">
+                    <app-button type="submit" variant="plain" class="nav-link nav-logout" icon="fa-right-from-bracket" text="Log out"></app-button>
+                </form>
+            </div>
         </aside>
 
-        <!--Top Bar-->
-    <div class="main-content">
-           <header class="topbar">
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="topbar">
 
-            <!--heading-->
-            <div class="mobile-brand"><span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span>Sentinal Ops</div>
+                <!-- Heading -->
+                <div class="mobile-brand">
+                    <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+                    Sentinal Ops
+                </div>
 
-                <!--search bar-->
-			<form method="get" asp-controller="Incidents" asp-action="Search" class="global-search">
-				<i class="fa-solid fa-magnifying-glass"></i>
-				<app-input type="search" name="query" placeholder="Search cases, alerts, or indicators..." bare="true"/>"
-            </form>
+                <!-- Search Bar -->
+                <form method="get" asp-controller="Incidents" asp-action="Search" class="global-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <app-input type="search" name="query" placeholder="Search cases, alerts, or indicators..." bare="true" />
+                </form>
 
-             <!--notification and report buttons-->
-             <div class="header-actions">
-                 <a class="icon-button" asp-controller="Notifications" asp-action="Notifications" aria-label="Notifications">
-                    <i class="fa-solid fa-bell"></i>@if (unread > 0) { <i class="dot"></i> }
-                 </a>
-                 <app-button variant="plain" class="report-button" icon="fa-plus" text="Report incident" data-open-report="true"></app-button>
-            </div>
+                <!-- Notifications, Report and User Status -->
+                <div class="header-actions">
+                    <a class="icon-button" asp-controller="Notifications" asp-action="Notifications" aria-label="Notifications">
+                        <i class="fa-solid fa-bell"></i>@if (unread > 0) { <i class="dot"></i> }
+                    </a>
+
+                    <app-button variant="plain" class="report-button" icon="fa-plus" text="Report incident" data-open-report="true"></app-button>
+
+                    <div class="user-status-container">
+                        <button type="button" class="system-badge"
+                                id="userStatusButton"
+                                aria-expanded="false"
+                                aria-controls="userStatusMenu">
+                            <span class="status-dot" id="userStatusDot"></span>
+                            <span id="userStatusText">USER ONLINE</span>
+                            <span>⌄</span>
+                        </button>
+
+                        <div class="user-status-menu" id="userStatusMenu" hidden>
+                            <button type="button" id="setOnline">
+                                <span class="status-dot online-dot"></span>
+                                Online
+                            </button>
+                            <button type="button" id="setOffline">
+                                <span class="status-dot offline-dot"></span>
+                                Offline
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </header>
-            
+
             <section class="content">
                 @if (TempData["SuccessMessage"] is string ok) { <div class="flash flash-ok">@ok</div> }
                 @if (TempData["Error"] is string err) { <div class="flash flash-error">@err</div> }
@@ -107,6 +138,5 @@
     @await Html.PartialAsync("_ReportIncidentForm", new ReportIncidentViewModel())
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-    </div>
 </body>
 </html>

@@ -14,6 +14,7 @@ namespace SecureIncidentReportingSystem.Models
         public ApplicationUser UploadedBy { get; set; } = null!;
 
         public string OriginalFileName { get; set; } = string.Empty;
+        public string? Description { get; set; }
 
         public string StoredFileName { get; set; } = string.Empty;
 
