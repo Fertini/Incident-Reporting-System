@@ -28,8 +28,8 @@ namespace SecureIncidentReportingSystem.Controllers
             {
                 DisplayName = UserDisplay.Name(await _users.GetUserAsync(User)),
                 ByStatus = await StatusCountsAsync(all),
-ByCategory = await CategoryCountsAsync(all),
-BySeverity = await SeverityCountsAsync(all),
+                ByCategory = await CategoryCountsAsync(all),
+                BySeverity = await SeverityCountsAsync(all),
                 Unassigned = await OnlyUnassigned(all).CountAsync(),
                 CriticalOpen = await all.CountAsync(i => i.Severity == IncidentSeverity.Critical && !ClosedStatuses.Contains(i.Status)),
                 Recent = await OnlyUnassigned(IncidentsWithDetails()) // showing recent unassigned incidents

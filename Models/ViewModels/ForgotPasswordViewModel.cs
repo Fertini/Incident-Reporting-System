@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SecureIncidentReportingSystem.ViewModels
+namespace SecureIncidentReportingSystem.Models.ViewModels
 {
     public class ForgotPasswordViewModel
     {

@@ -27,8 +27,8 @@ namespace SecureIncidentReportingSystem.Controllers
             {
                 DisplayName = UserDisplay.Name(await _users.GetUserAsync(User)),
                 ByStatus = await StatusCountsAsync(mine),
-ByCategory = await CategoryCountsAsync(mine),
-BySeverity = await SeverityCountsAsync(mine),
+                ByCategory = await CategoryCountsAsync(mine),
+                BySeverity = await SeverityCountsAsync(mine),
                 Recent = await IncidentsWithDetails()
                     .Where(i => i.ReporterId == CurrentUserId)
                     .OrderByDescending(i => i.Id).Take(8).ToListAsync()

@@ -96,5 +96,23 @@ namespace SecureIncidentReportingSystem.Controllers
 
             return rows.Select(r => new ChartPoint(r.Severity.ToString(), r.Count)).ToList();
         }
+
+        protected static async Task<List<ChartPoint>> CategoryCountsAsync(IQueryable<Incident> query)
+        {
+            var rows = await query.GroupBy(i => i.Category.Name)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .OrderByDescending(r => r.Count).ThenBy(r => r.Key)
+                .ToListAsync();
+            return rows.Select(r => new ChartPoint(r.Key, r.Count)).ToList();
+        }
+
+        // Incidents per severity in fixed Low → Critical order.
+        protected static async Task<List<ChartPoint>> SeverityCountsAsync(IQueryable<Incident> query)
+        {
+            var rows = await query.GroupBy(i => i.Severity).Select(g => new { g.Key, Count = g.Count() }).ToListAsync();
+            return Enum.GetValues<IncidentSeverity>()
+                .Select(s => new ChartPoint(s.ToString(), rows.FirstOrDefault(r => r.Key == s)?.Count ?? 0))
+                .ToList();
+        }
     }
 }
