@@ -5,11 +5,13 @@ namespace SecureIncidentReportingSystem.Models.ViewModels
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "First name is required.")]
+        [RegularExpression(@"^[A-Za-z\s]*$", ErrorMessage = "Enter a valid name")]
         [StringLength(50)]
         [Display(Name = "First name")]
         public string FirstName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Last name is required.")]
+        [RegularExpression(@"^[A-Za-z\s]*$", ErrorMessage = "Enter a valid name")]
         [StringLength(50)]
         [Display(Name = "Last name")]
         public string LastName { get; set; } = string.Empty;
