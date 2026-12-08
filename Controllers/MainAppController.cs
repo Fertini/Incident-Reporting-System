@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SecureIncidentReportingSystem.Data;
 using SecureIncidentReportingSystem.Models;
 using SecureIncidentReportingSystem.Models.Enums;
+using SecureIncidentReportingSystem.Models.ViewModels;
 using System.Security.Claims;
 
 namespace SecureIncidentReportingSystem.Controllers
@@ -66,6 +67,24 @@ namespace SecureIncidentReportingSystem.Controllers
                                     .ToListAsync();
 
             return rows.ToDictionary(r => r.Key.ToString(), r => r.Count, StringComparer.OrdinalIgnoreCase); 
+        }
+
+        protected static async Task<List<ChartPoint>> CategoryCountsAsync(IQueryable<Incident> query)
+        {
+            var rows = await query.GroupBy(i => i.Category.Name)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .OrderByDescending(r => r.Count).ThenBy(r => r.Key)
+                .ToListAsync();
+            return rows.Select(r => new ChartPoint(r.Key, r.Count)).ToList();
+        }
+
+        // Incidents per severity in fixed Low → Critical order.
+        protected static async Task<List<ChartPoint>> SeverityCountsAsync(IQueryable<Incident> query)
+        {
+            var rows = await query.GroupBy(i => i.Severity).Select(g => new { g.Key, Count = g.Count() }).ToListAsync();
+            return Enum.GetValues<IncidentSeverity>()
+                .Select(s => new ChartPoint(s.ToString(), rows.FirstOrDefault(r => r.Key == s)?.Count ?? 0))
+                .ToList();
         }
     }
 }

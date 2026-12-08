@@ -9,6 +9,7 @@ namespace SecureIncidentReportingSystem.Models.ViewModels
         public string ReferenceNumber = $"INC-{DateTime.UtcNow.Year}-{DateTime.UtcNow.ToString("MMdd")}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
 
         [Required(ErrorMessage = "Incident title is required")]
+        [RegularExpression(@"^[A-Za-z\s]*$", ErrorMessage = "Enter a valid title")]
         [StringLength(200, ErrorMessage = "Title must be 200 characters or fewer")]
         [Display(Name = "Incident Title")]
         public string IncidentTitle { get; set; } = "";

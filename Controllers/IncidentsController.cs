@@ -94,13 +94,29 @@ namespace SecureIncidentReportingSystem.Controllers
             if (ev == null) return NotFound();
             if (!await CanViewAsync(ev.Incident)) return Forbid();
 
-            var path = Path.Combine(EvidenceFolder, Path.GetFileName(ev.StoredFileName));
-            if (!System.IO.File.Exists(path)) return NotFound();
+            var data = await _context.EvidenceContents.AsNoTracking()
+                .Where(x => x.EvidenceId == id)
+                .Select(x => x.Data)
+                .FirstOrDefaultAsync();
+
+            // Evidence uploaded before files moved into the database is still on disk.
+            if (data == null)
+            {
+                var legacyPath = Path.Combine(EvidenceFolder, Path.GetFileName(ev.StoredFileName));
+                if (System.IO.File.Exists(legacyPath)) data = await System.IO.File.ReadAllBytesAsync(legacyPath);
+            }
+
+            if (data == null)
+            {
+                TempData["Error"] = "The file for this evidence could not be found.";
+                return RedirectToAction(nameof(Details), new { id = ev.IncidentId });
+            }
 
             Log(CurrentUserId, "Downloaded evidence", "Evidence", id.ToString());
-
             await _context.SaveChangesAsync();
-            return PhysicalFile(path, ev.ContentType, ev.OriginalFileName);   // sent as an attachment, never rendered inline
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(data, ev.ContentType, ev.OriginalFileName);   // attachment download, never rendered inline
         }
 
         // ============ Admin and Manager =========== //
@@ -298,13 +314,13 @@ namespace SecureIncidentReportingSystem.Controllers
         // ============ Security Analyst =========== //
 
         // VIEW CURRENT ASSIGNED INCIDENTS
-        [Authorize(Roles = "SecurityAnalyst")]
+        [Authorize(Roles = "Analyst")]
         public async Task<IActionResult> MyAssignedIncidents()// Fetch incidents assigned to the currently logged-in analyst user
         => await ListView(IncidentsWithDetails().Where(i => i.Assignments.Any(a => a.AnalystId == CurrentUserId)),
                 "My assigned incidents", "Cases assigned to you");
 
         // UPDATE INCIDENT STATUS
-        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "SecurityAnalyst")]
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Analyst")]
         public async Task<IActionResult> UpdateIncidentStatus(int id, IncidentStatus newStatus)
         {
             if (!AnalystStatuses.Contains(newStatus)) return BadRequest();
@@ -377,16 +393,8 @@ namespace SecureIncidentReportingSystem.Controllers
                 EvidenceItems = new List<Evidence> { evidence }
             };
 
-            try
-            {
-                _context.Incidents.Add(incident);
-                await _context.SaveChangesAsync();
-            }
-            catch
-            {
-                DeleteEvidenceFile(evidence);
-                throw;
-            }
+            _context.Incidents.Add(incident);
+            await _context.SaveChangesAsync();
 
             Log(CurrentUserId, $"Reported incident {incident.ReferenceNumber}", "Incident", incident.Id.ToString());
 
@@ -401,7 +409,7 @@ namespace SecureIncidentReportingSystem.Controllers
         }
 
          // UPLOAD INCIDENT EVIDENCE
-        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Reporter,SecurityAnalyst")]
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Reporter,Analyst")]
         [RequestSizeLimit(11_000_000)]
         public async Task<IActionResult> UploadEvidence(int id, IFormFile? file)
         {
@@ -424,17 +432,16 @@ namespace SecureIncidentReportingSystem.Controllers
 
                 Log(CurrentUserId, $"Uploaded evidence to {incident.ReferenceNumber}", "Incident", id.ToString());
 
-                try { await _context.SaveChangesAsync(); }
-                catch { DeleteEvidenceFile(evidence); throw; }
+                await _context.SaveChangesAsync();
 
                 TempData["SuccessMessage"] = "Evidence uploaded.";
                 return RedirectToAction(nameof(Details), new { id });
             }
-            else if (User.IsInRole("SecurityAnalyst"))
+            else if (User.IsInRole("Analyst"))
             {
                 var incident = await _context.CaseAssignments
                                 .Include(i => i.Incident)
-                                .FirstOrDefaultAsync(i => i.Id == id && i.AnalystId == CurrentUserId);
+                                .FirstOrDefaultAsync(i => i.IncidentId == id && i.AnalystId == CurrentUserId && i.UnassignedAtUtc == null);
 
                 if (incident == null) return NotFound();
 
@@ -453,8 +460,7 @@ namespace SecureIncidentReportingSystem.Controllers
 
                 Log(CurrentUserId, $"Uploaded evidence to {incident.Incident.ReferenceNumber}", "Incident", id.ToString());
 
-                try { await _context.SaveChangesAsync(); }
-                catch { DeleteEvidenceFile(evidence); throw; }
+                await _context.SaveChangesAsync();
 
                 TempData["SuccessMessage"] = "Evidence uploaded.";
                 return RedirectToAction(nameof(Details), new { id });
@@ -472,7 +478,7 @@ namespace SecureIncidentReportingSystem.Controllers
         // ============ helper methods ============== //
         private bool WantsJson => Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase);
 
-        private string EvidenceFolder => Path.Combine(_env.ContentRootPath, "App_Data", "evidence");   // create evidence folder outside of the program files
+        private string EvidenceFolder => Path.Combine(_env.ContentRootPath, "App_Data", "evidence");   // legacy only: evidence uploaded before files moved into the database
 
         // LIST VIEWS OF INCIDENTS
         private async Task<IActionResult> ListView(IQueryable<Incident> query, string title, string subtitle)
@@ -511,36 +517,24 @@ namespace SecureIncidentReportingSystem.Controllers
             return AllowedExtensions.Contains(ext) ? null : "Only JPG, PNG or PDF files are allowed.";
         }
 
-        // SAVES EVIDENCE TO THE DATABASE
+        // READS THE UPLOAD INTO AN (UNSAVED) EVIDENCE ROW THAT CARRIES THE FILE BYTES
         private async Task<Evidence> StoreEvidenceAsync(IFormFile file)
         {
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-            var stored = $"{Guid.NewGuid():N}{ext}";   // never trust the client's file name on disk
 
-            Directory.CreateDirectory(EvidenceFolder);
-            await using (var fs = new FileStream(Path.Combine(EvidenceFolder, stored), FileMode.CreateNew))
-                await file.CopyToAsync(fs);
+            using var buffer = new MemoryStream((int)file.Length);   // size already checked by ValidateEvidence (10 MB max)
+            await file.CopyToAsync(buffer);
 
             var original = Path.GetFileName(file.FileName);
             return new Evidence
             {
                 OriginalFileName = original.Length > 255 ? original[^255..] : original,
-                StoredFileName = stored,
+                StoredFileName = $"{Guid.NewGuid():N}{ext}",   // unique id only; the bytes live in EvidenceContents
                 ContentType = ext switch { ".pdf" => "application/pdf", ".png" => "image/png", _ => "image/jpeg" },
                 FileSizeBytes = file.Length,
-                UploadedById = CurrentUserId
+                UploadedById = CurrentUserId,
+                Content = new EvidenceContent { Data = buffer.ToArray() }
             };
-        }
-
-        // DELETES EVIDENCE FILE
-        private void DeleteEvidenceFile(Evidence evidence)
-        {
-            try { 
-                System.IO.File.Delete(Path.Combine(EvidenceFolder, evidence.StoredFileName)); 
-            } 
-            catch {
-                TempData["Error"] = $"Error deleting evidence file {evidence.OriginalFileName}";
-            }
         }
     }
 }

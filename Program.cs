@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SecureIncidentReportingSystem.Data;
@@ -8,11 +7,10 @@ namespace SecureIncidentReportingSystem
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Database connection
             var connectionString = builder.Configuration
                 .GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException(
@@ -21,7 +19,6 @@ namespace SecureIncidentReportingSystem
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(connectionString));
 
-            // ASP.NET Core Identity configuration
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
                 options.Password.RequiredLength = 10;
@@ -40,9 +37,139 @@ namespace SecureIncidentReportingSystem
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.LogoutPath = "/Account/Logout";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+                options.SlidingExpiration = true;
+            });
+
+            builder.Services.AddScoped<
+                SecureIncidentReportingSystem.Services.IEmailSender,
+                SecureIncidentReportingSystem.Services.SmtpEmailSender>();
+
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
+
+            // Seed roles and the initial administrator
+            using (var scope = app.Services.CreateScope())
+            {
+                var logger = scope.ServiceProvider
+                    .GetRequiredService<ILogger<Program>>();
+
+                try
+                {
+                    var roleManager = scope.ServiceProvider
+                        .GetRequiredService<RoleManager<IdentityRole>>();
+
+                    var userManager = scope.ServiceProvider
+                        .GetRequiredService<UserManager<ApplicationUser>>();
+
+                    string[] roles =
+                    {
+                        "Admin",
+                        "Manager",
+                        "Analyst",
+                        "Reporter"
+                    };
+
+                    foreach (var roleName in roles)
+                    {
+                        if (!await roleManager.RoleExistsAsync(roleName))
+                        {
+                            var roleResult = await roleManager.CreateAsync(
+                                new IdentityRole(roleName));
+
+                            if (!roleResult.Succeeded)
+                            {
+                                throw new Exception(
+                                    $"Could not create role {roleName}: " +
+                                    string.Join(", ",
+                                        roleResult.Errors.Select(e => e.Description)));
+                            }
+                        }
+                    }
+
+                    var adminEmail = app.Configuration[
+                        "InitialAdmin:Email"];
+
+                    var adminPassword = app.Configuration[
+                        "InitialAdmin:Password"];
+
+                    var firstName = app.Configuration[
+                        "InitialAdmin:FirstName"] ?? "System";
+
+                    var lastName = app.Configuration[
+                        "InitialAdmin:LastName"] ?? "Administrator";
+
+                    if (string.IsNullOrWhiteSpace(adminEmail) ||
+                        string.IsNullOrWhiteSpace(adminPassword))
+                    {
+                        logger.LogWarning(
+                            "Initial administrator settings are missing. " +
+                            "Role seeding was completed, but no administrator was created.");
+                    }
+                    else
+                    {
+                        var adminUser = await userManager.FindByEmailAsync(
+                            adminEmail);
+
+                        if (adminUser == null)
+                        {
+                            adminUser = new ApplicationUser
+                            {
+                                UserName = adminEmail,
+                                Email = adminEmail,
+                                FirstName = firstName,
+                                LastName = lastName,
+                                EmailConfirmed = true,
+                                IsActive = true
+                            };
+
+                            var createResult = await userManager.CreateAsync(
+                                adminUser, adminPassword);
+
+                            if (!createResult.Succeeded)
+                            {
+                                throw new Exception(
+                                    "Administrator creation failed: " +
+                                    string.Join(", ",
+                                        createResult.Errors.Select(e => e.Description)));
+                            }
+
+                            logger.LogInformation(
+                                "Initial administrator account created.");
+                        }
+
+                        if (!await userManager.IsInRoleAsync(
+                            adminUser, "Admin"))
+                        {
+                            var roleResult = await userManager.AddToRoleAsync(
+                                adminUser, "Admin");
+
+                            if (!roleResult.Succeeded)
+                            {
+                                throw new Exception(
+                                    "Could not assign Admin role: " +
+                                    string.Join(", ",
+                                        roleResult.Errors.Select(e => e.Description)));
+                            }
+                        }
+
+                        logger.LogInformation(
+                            "Initial administrator has the Admin role.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(
+                        ex,
+                        "Could not seed Identity roles or administrator.");
+                    throw;
+                }
+            }
 
             if (!app.Environment.IsDevelopment())
             {
@@ -54,15 +181,14 @@ namespace SecureIncidentReportingSystem
             app.UseStaticFiles();
             app.UseRouting();
 
-            // Authentication must come before authorization
             app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Manager}/{action=Dashboard}/{id?}");
+                pattern: "{controller=Account}/{action=Login}/{id?}");
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }

@@ -5,6 +5,8 @@ namespace SecureIncidentReportingSystem.Models.ViewModels
         public string DisplayName { get; set; } = "";
         public Dictionary<string, int> ByStatus { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public List<Incident> Recent { get; set; } = new();
+        public List<ChartPoint> ByCategory { get; set; } = new();   // doughnut chart
+        public List<ChartPoint> BySeverity { get; set; } = new();   // bar chart (Low → Critical)
 
         public int Count(string status) => ByStatus.TryGetValue(status, out var n) ? n : 0;
         public int Total => ByStatus.Values.Sum();
