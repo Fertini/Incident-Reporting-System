@@ -22,5 +22,7 @@ namespace SecureIncidentReportingSystem.Models
         public long FileSizeBytes { get; set; }
 
         public DateTime UploadedAtUtc { get; set; } = DateTime.UtcNow;
+
+        public EvidenceContent? Content { get; set; }
     }
 }

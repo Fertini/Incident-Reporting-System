@@ -228,6 +228,24 @@ namespace SecureIncidentReportingSystem.Data
 
 
             // ==========================================
+            // EVIDENCE CONTENT CONFIGURATION
+            // ==========================================
+
+            builder.Entity<EvidenceContent>(entity =>
+            {
+                entity.HasKey(c => c.EvidenceId);
+
+                entity.Property(c => c.Data)
+                    .IsRequired();
+
+                entity.HasOne(c => c.Evidence)
+                    .WithOne(e => e.Content)
+                    .HasForeignKey<EvidenceContent>(c => c.EvidenceId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+	
+            // ==========================================
             // AUDIT LOG CONFIGURATION
             // ==========================================
 
