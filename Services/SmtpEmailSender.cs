@@ -17,41 +17,68 @@ namespace SecureIncidentReportingSystem.Services
         public async Task SendAsync(string toEmail, string subject, string htmlBody)
         {
             var section = _configuration.GetSection("Smtp");
+
+            var enabled = section.GetValue<bool>("Enabled");
+
+            if (!enabled)
+            {
+                throw new InvalidOperationException(
+                    "SMTP email sending is disabled in configuration.");
+            }
+
             var host = section["Host"];
             var username = section["Username"];
             var password = section["Password"];
-            var enabled = bool.TryParse(section["Enabled"], out var value) && value;
+            var fromEmail = section["FromEmail"];
+            var fromName = section["FromName"];
 
-            if (!enabled || string.IsNullOrWhiteSpace(host))
+            var port = section.GetValue<int?>("Port") ?? 587;
+            var enableSsl = section.GetValue<bool>("EnableSsl");
+
+            if (string.IsNullOrWhiteSpace(host) ||
+                string.IsNullOrWhiteSpace(username) ||
+                string.IsNullOrWhiteSpace(password) ||
+                string.IsNullOrWhiteSpace(fromEmail))
             {
-                _logger.LogWarning("SMTP is disabled. Email to {Email} was not sent.", toEmail);
-                return;
+                throw new InvalidOperationException(
+                    "SMTP configuration is incomplete. Check your Host, Username, Password and FromEmail settings.");
             }
 
-            var port = int.TryParse(section["Port"], out var parsedPort) ? parsedPort : 587;
-            var from = section["FromEmail"] ?? username;
-            var fromName = section["FromName"] ?? "Incident Reporting System";
+            if (!enableSsl || port != 587)
+            {
+                throw new InvalidOperationException(
+                    "This configuration expects port 587 with STARTTLS enabled.");
+            }
 
             using var message = new MailMessage
             {
-                From = new MailAddress(from!, fromName),
+                From = new MailAddress(
+                    fromEmail,
+                    string.IsNullOrWhiteSpace(fromName)
+                        ? "Secure Incident Reporting System"
+                        : fromName),
                 Subject = subject,
                 Body = htmlBody,
                 IsBodyHtml = true
             };
-            message.To.Add(toEmail);
+
+            message.To.Add(new MailAddress(toEmail));
 
             using var client = new SmtpClient(host, port)
             {
-                EnableSsl = bool.TryParse(section["EnableSsl"], out var ssl) && ssl,
+                EnableSsl = true,
                 DeliveryMethod = SmtpDeliveryMethod.Network,
-                UseDefaultCredentials = false
+                UseDefaultCredentials = false,
+                Credentials = new NetworkCredential(username, password),
+                Timeout = 30000
             };
 
-            if (!string.IsNullOrWhiteSpace(username))
-                client.Credentials = new NetworkCredential(username, password);
-
             await client.SendMailAsync(message);
+
+            _logger.LogInformation(
+                "Email sent successfully to {Email}. Subject: {Subject}",
+                toEmail,
+                subject);
         }
     }
 }

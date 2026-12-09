@@ -38,6 +38,9 @@ namespace SecureIncidentReportingSystem.Data
 
         public DbSet<Evidence> Evidence => Set<Evidence>();
 
+	public DbSet<EvidenceContent> EvidenceContents
+            => Set<EvidenceContent>();
+
         // ==========================================
         // AUDIT AND INVESTIGATION MANAGEMENT
         // ==========================================
@@ -224,6 +227,24 @@ namespace SecureIncidentReportingSystem.Data
                     .WithMany(u => u.UploadedEvidence)
                     .HasForeignKey(e => e.UploadedById)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+
+	    // ==========================================
+            // EVIDENCE CONTENT CONFIGURATION
+            // ==========================================
+
+            builder.Entity<EvidenceContent>(entity =>
+            {
+                entity.HasKey(c => c.EvidenceId);
+
+                entity.Property(c => c.Data)
+                    .IsRequired();
+
+                entity.HasOne(c => c.Evidence)
+                    .WithOne(e => e.Content)
+                    .HasForeignKey<EvidenceContent>(c => c.EvidenceId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
 

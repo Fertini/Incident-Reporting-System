@@ -1,8 +1,10 @@
 @model List<SecureIncidentReportingSystem.Models.ViewModels.RoleAssignmentViewModel>
-@{ 
-	ViewData["Title"] = "User and role management"; 
-	var roles = (string[])ViewBag.AvailableRoles; 
+
+@{
+    ViewData["Title"] = "User and role management";
+    var roles = (string[])ViewBag.AvailableRoles;
 }
+
 <div class="page-heading">
     <div>
         <p class="eyebrow">Security Operations Center</p>
@@ -10,21 +12,91 @@
     </div>
 </div>
 
-<table class="case-table">
-    <thead>
-        <tr><th>Name</th><th>Email</th><th>Assigned role</th><th>Status</th><th>Actions</th></tr>
-    </thead>
-<tbody>
-@foreach (var user in Model) {
-<tr>
-<td>@user.Name</td><td>@user.Email</td>
-<td><form asp-action="AssignRole" method="post" class="d-flex gap-2">
-@Html.AntiForgeryToken()<input type="hidden" name="userId" value="@user.UserId" />
-<select name="role" class="form-select form-select-sm" style="max-width:150px">@foreach (var role in roles) { <option value="@role" selected="@(role == user.Role)">@role</option> }</select>
-<button class="btn btn-sm btn-primary" type="submit">Update</button></form></td>
-<td><span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">@(user.IsActive ? "Active" : "Disabled")</span></td>
-<td><form asp-action="SetActive" method="post">
-@Html.AntiForgeryToken()<input type="hidden" name="userId" value="@user.UserId" /><input type="hidden" name="isActive" value="@(!user.IsActive)" />
-<button class="btn btn-sm @(user.IsActive ? "btn-danger" : "btn-success")" type="submit">@(user.IsActive ? "Disable" : "Enable")</button></form></td>
-</tr> }
-</tbody></table>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="table-responsive">
+    <table class="case-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Email verification</th>
+                <th>Account status</th>
+                <th>Assigned role</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Name</td>
+                <td>@user.Email</td>
+                <td>
+                    @if (user.EmailConfirmed)
+                    {
+                        <span class="badge bg-success">Verified</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Not verified</span>
+                    }
+                </td>
+                <td>
+                    @if (user.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Pending / Disabled</span>
+                    }
+                </td>
+                <td>
+                    <form asp-action="AssignRole" method="post" class="d-flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" value="@user.UserId" />
+                        <select name="role" class="form-select form-select-sm" style="max-width:150px">
+                            @foreach (var role in roles)
+                            {
+                                <option value="@role" selected="@(role == user.Role)">@role</option>
+                            }
+                        </select>
+                        <button class="btn btn-sm btn-primary" type="submit">Update</button>
+                    </form>
+                </td>
+                <td>
+                    @if (user.IsActive)
+                    {
+                        <form asp-action="DisableAccount" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="userId" value="@user.UserId" />
+                            <button class="btn btn-sm btn-danger" type="submit">Disable</button>
+                        </form>
+                    }
+                    else if (user.EmailConfirmed)
+                    {
+                        <form asp-action="ApproveAccount" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="userId" value="@user.UserId" />
+                            <button class="btn btn-sm btn-success" type="submit">Approve account</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button class="btn btn-sm btn-secondary" type="button" disabled>Awaiting verification</button>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
