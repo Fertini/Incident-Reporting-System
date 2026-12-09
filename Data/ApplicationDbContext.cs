@@ -38,6 +38,9 @@ namespace SecureIncidentReportingSystem.Data
 
         public DbSet<Evidence> Evidence => Set<Evidence>();
 
+        public DbSet<EvidenceContent> EvidenceContents
+            => Set<EvidenceContent>();
+
         // ==========================================
         // AUDIT AND INVESTIGATION MANAGEMENT
         // ==========================================
